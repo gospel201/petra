@@ -835,7 +835,7 @@
 
       <button class="done-btn" id="doneBtn" data-txt="doneBtn">도장 받기</button>
       <div class="grade-line" id="gradeLine"></div>
-      <div class="ad-slot ad-txt" id="adWriteSlot"><span><b>AD</b> 텍스트 광고 영역 (한 줄 링크형 · 멤버십 가입 시 제거)</span></div>
+      <div class="ad-slot ad-txt" id="adWriteSlot"><span><b>AD</b> 텍스트 광고 영역 (한 줄 링크형)</span></div>
     </div>
 
   </section>
@@ -853,7 +853,7 @@
         <div class="srow"><span>도장</span><b id="sCount">0</b></div>
         <div class="srow"><span>연속</span><b id="sStreak">0</b></div>
       </div>
-      <div class="ad-slot" id="adCalSlot"><span><b>AD</b> 광고 배너 영역 (320×50 · 멤버십 가입 시 제거)</span></div>
+      <div class="ad-slot" id="adCalSlot"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
     </div>
 
     <div class="card" id="bibleStatsCard">
@@ -894,7 +894,7 @@
         <button class="bstat-tab" data-filter="done">필사한 책</button>
       </div>
       <div class="bstat-list" id="bstatList"></div>
-      <div class="ad-slot ad-img" id="adStatsSlot"><span><b>AD</b> 이미지형 광고 영역 (320×100 · 멤버십 가입 시 제거)</span></div>
+      <div class="ad-slot ad-img" id="adStatsSlot"><span><b>AD</b> 이미지형 광고 영역 (320×100)</span></div>
     </div>
 
   </section>
@@ -921,13 +921,6 @@
     </div>
 
     <div class="card">
-      <div class="set-title">멤버십</div>
-      <p class="set-desc">멤버십에 가입하면 <b>광고 없이</b> 필사하고, <b>성경 66권 전체 통계</b>를 모두 확인할 수 있어요. (무료 버전은 절반인 33권까지)</p>
-      <div class="rowline"><span>현재 상태</span><b id="memberStatus" style="font-size:12.5px;color:#2f5d8c">무료 이용 중</b></div>
-      <button class="set-btn" id="memberBtn" style="margin-top:8px">✨ 멤버십 가입하기</button>
-    </div>
-
-    <div class="card">
       <div class="set-title">개발자 후원</div>
       <p class="set-desc">말씀 필사 웹과 앱이 꾸준히 운영될 수 있도록 개발비를 후원해 주실 수 있어요.</p>
       <button class="set-btn ghost" id="donateBtn">☕ 개발자에게 커피 한 잔 후원하기</button>
@@ -946,7 +939,7 @@
       <div class="rowline"><span>시작 화면</span><button class="switch on" id="splashSwitch" aria-label="시작 화면 켜기 끄기"><i></i></button></div>
     </div>
 
-    <div class="ad-slot" id="adSetSlot"><span><b>AD</b> 광고 배너 영역 (320×50 · 멤버십 가입 시 제거)</span></div>
+    <div class="ad-slot" id="adSetSlot"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
   </section>
 </div>
 
@@ -1409,9 +1402,6 @@
       }
     }catch(e){}
     var grandTotal = 0, grandDone = 0, otTotal = 0, otDone = 0, ntTotal = 0, ntDone = 0, startedBooks = 0;
-    var member = isMember();
-    var maxFreeBooks = Math.floor(BIBLE.b.length / 2); // 무료 버전: 절반(33권)까지
-    var lockedSkipped = 0;
     var rows = [];
     for(var b=0;b<BIBLE.b.length;b++){
       var chs = BIBLE.b[b], bTot = 0;
@@ -1425,15 +1415,8 @@
       if(bstatFilter === "ot" && b >= 39) continue;
       if(bstatFilter === "nt" && b < 39) continue;
       if(bstatFilter === "done" && bDone === 0) continue;
-      if(!member && b >= maxFreeBooks){
-        lockedSkipped++;
-        continue;
-      }
       var pct = bTot ? Math.round((bDone / bTot) * 1000) / 10 : 0;
       rows.push('<div class="bstat-row"><div class="bstat-top"><span class="bstat-name">' + BIBLE.n[b] + '</span><span class="bstat-cnt">' + bDone.toLocaleString("ko-KR") + ' / ' + bTot.toLocaleString("ko-KR") + '절 (' + pct + '%)</span></div><div class="bstat-bar"><i style="width:' + Math.min(100, pct) + '%"></i></div></div>');
-    }
-    if(!member && (lockedSkipped > 0 || bstatFilter === "nt")){
-      rows.push('<div class="bstat-lock"><p>🔒 무료 버전은 성경 절반(' + maxFreeBooks + '권)까지 통계를 볼 수 있어요.<br>나머지 성경 전체 통계는 멤버십에서 열려요.</p><button id="bstatUnlockBtn">멤버십 안내 보기</button></div>');
     }
     var grandPct = grandTotal ? Math.round((grandDone / grandTotal) * 1000) / 10 : 0;
     var circ = 301.59;
@@ -1452,11 +1435,6 @@
     if(bkBar) bkBar.style.width = Math.min(100, (startedBooks/66)*100) + "%";
     if(totEl) totEl.textContent = grandDone.toLocaleString("ko-KR") + " / " + grandTotal.toLocaleString("ko-KR") + "절";
     listEl.innerHTML = rows.length ? rows.join("") : '<p class="set-note" style="text-align:center;padding:24px 0">아직 필사한 책이 없어요.</p>';
-    var ul = document.getElementById("bstatUnlockBtn");
-    if(ul) ul.addEventListener("click", function(){
-      var setTab = document.querySelector('.tabbar button[data-page="pageSet"]');
-      if(setTab) setTab.click();
-    });
   }
   (function(){
     var tabs = document.getElementById("bstatTabs");
@@ -2269,27 +2247,7 @@
   ];
   function devOnboard(){ return location.search.indexOf("dev=1") >= 0; }
   function applyDev(){ document.body.classList.toggle("dev", devOnboard()); }
-  function syncMemberUI(){
-    var on = isMember();
-    document.body.classList.toggle("member", on);
-    var st = document.getElementById("memberStatus");
-    if(st) st.textContent = on ? "멤버십 이용 중 (광고 제거 · 전체 통계)" : "무료 이용 중 (성경 절반 통계)";
-    var mb = document.getElementById("memberBtn");
-    if(mb) mb.textContent = on ? "✨ 멤버십 이용 중" : "✨ 멤버십 가입하기";
-  }
   (function(){
-    syncMemberUI();
-    var mb = document.getElementById("memberBtn");
-    if(mb) mb.addEventListener("click", function(){
-      if(devOnboard()){
-        var next = !isMember();
-        try{ localStorage.setItem("pref:member", next ? "1" : "0"); }catch(e){}
-        syncMemberUI(); renderBibleStats();
-        toast(next ? "멤버십 모드(미리보기)를 켰어요" : "무료 모드로 돌아갔어요", 2200);
-        return;
-      }
-      toast("멤버십 결제는 정식 오픈과 함께 연결될 예정이에요!", 2600);
-    });
     var db = document.getElementById("donateBtn");
     if(db) db.addEventListener("click", function(){
       toast("후원 링크가 곧 연결될 예정이에요. 응원해 주셔서 감사해요!", 2600);
