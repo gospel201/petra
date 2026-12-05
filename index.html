@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -87,7 +87,7 @@
   .v .vn{font-size:10.5px;color:var(--ink-3);padding-top:5px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:flex-end;gap:3px;line-height:1}
   .v .vn .ck{
     display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
-    background:#1c2a44;color:#fff;font-size:10px;line-height:1;font-weight:800;margin:1px 0 0;
+    background:#2f5d8c;color:#fff;font-size:10px;line-height:1;font-weight:800;margin:2px 0 0;
   }
   .v.done .vn{color:#1c2a44;font-weight:700}
   .v .vt{font-family:Hahmlet,serif;font-size:var(--vsize,18px);line-height:1.82;letter-spacing:-.01em;word-break:keep-all}
@@ -682,18 +682,31 @@
       overflow-y:auto;
     }
     #pageCal.on{
-      max-width:560px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      align-items:stretch;
+      max-width:1120px;
       margin:0 auto;
       width:100%;
-      max-height:100%;
-      display:flex;
-      flex-direction:column;
-      justify-content:center;
+      height:100%;
+      max-height:720px;
+      min-height:0;
     }
     #pageCal .card{
       margin-bottom:0;
-      max-height:calc(100vh - 112px);
+      display:flex;
+      flex-direction:column;
+      min-height:0;
       overflow-y:auto;
+    }
+    #pageCal #bibleStatsCard{
+      overflow:hidden;
+    }
+    #pageCal #bibleStatsCard .bstat-list{
+      flex:1;
+      max-height:none;
+      min-height:0;
     }
     #pageSet.on{
       display:grid;
@@ -717,6 +730,24 @@
       padding:6px 12px;
     }
   }
+  /* 성경별 통계 */
+  .bstat-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .bstat-head h3{margin:0;font-size:16px;font-weight:700;color:#1e2a38}
+  .bstat-total{font-size:12px;font-weight:700;color:#2f5d8c}
+  .bstat-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .bstat-tab{
+    padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;
+    background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.92);color:#5c6b7e;
+  }
+  .bstat-tab.on{background:#2f5d8c;border-color:transparent;color:#fff}
+  .bstat-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;padding-right:4px}
+  .bstat-row{display:flex;flex-direction:column;gap:4px;padding:7px 9px;border-radius:11px;
+    background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8)}
+  .bstat-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+  .bstat-name{font-weight:700;color:#1e2a38}
+  .bstat-cnt{font-size:11.5px;font-weight:600;color:#5c6b7e}
+  .bstat-bar{height:5px;border-radius:999px;background:rgba(47,93,140,.12);overflow:hidden}
+  .bstat-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f5d8c,#5a8ec2);width:0}
 </style>
 </head>
 <body>
@@ -759,7 +790,7 @@
         <span class="recite-hint" id="reciteHint" data-txt="reciteHint">외운 말씀을 소리 내어 읽으면 글로 바뀝니다</span>
       </div>
 
-      <button class="done-btn" id="doneBtn" data-txt="doneBtn">필사 완료</button>
+      <button class="done-btn" id="doneBtn" data-txt="doneBtn">도장 받기</button>
       <div class="grade-line" id="gradeLine"></div>
     </div>
 
@@ -780,6 +811,20 @@
       </div>
     </div>
 
+    <div class="card" id="bibleStatsCard">
+      <div class="bstat-head">
+        <h3>성경별 필사 현황</h3>
+        <span class="bstat-total" id="bstatTotal">0 / 31,102절</span>
+      </div>
+      <div class="bstat-tabs" id="bstatTabs">
+        <button class="bstat-tab on" data-filter="all">전체 66권</button>
+        <button class="bstat-tab" data-filter="ot">구약 39권</button>
+        <button class="bstat-tab" data-filter="nt">신약 27권</button>
+        <button class="bstat-tab" data-filter="done">필사한 책</button>
+      </div>
+      <div class="bstat-list" id="bstatList"></div>
+    </div>
+
   </section>
 
   <!-- 설정 -->
@@ -789,8 +834,8 @@
       <p class="set-desc">앱에 나오는 문구를 직접 고칠 수 있어요. 비워 두면 기본 문구로 돌아갑니다.</p>
       <label class="txt-row"><span>시작 화면 제목</span><input class="txt-input" data-txt="splashTitle" placeholder="말씀 필사"></label>
       <label class="txt-row"><span>시작 화면 영문</span><input class="txt-input" data-txt="splashEye" placeholder="Daily Scripture"></label>
-      <label class="txt-row"><span>완료 버튼</span><input class="txt-input" data-txt="doneBtn" placeholder="필사 완료"></label>
-      <label class="txt-row"><span>다 읽은 뒤 버튼</span><input class="txt-input" data-txt="moreBtn" placeholder="더 읽기 →"></label>
+      <label class="txt-row"><span>완료 버튼</span><input class="txt-input" data-txt="doneBtn" placeholder="도장 받기"></label>
+      <label class="txt-row"><span>다 읽은 뒤 버튼</span><input class="txt-input" data-txt="moreBtn" placeholder="도장 받기"></label>
       <label class="txt-row"><span>암송 안내</span><input class="txt-input" data-txt="reciteHint" placeholder="외운 말씀을 소리 내어 읽으면 글로 바뀝니다"></label>
       <label class="txt-row"><span>축하 제목</span><input class="txt-input" data-txt="partyT1" placeholder="오늘의 필사 완료"></label>
       <label class="txt-row"><span>축하 부제</span><input class="txt-input" data-txt="partyT2" placeholder="말씀 한 장, 마음에 새겼습니다"></label>
@@ -1273,7 +1318,56 @@
       }
     }
     renderGradeLegend();
+    renderBibleStats();
   }
+  var bstatFilter = "all";
+  function renderBibleStats(){
+    var listEl = document.getElementById("bstatList");
+    var totEl = document.getElementById("bstatTotal");
+    if(!listEl || !BIBLE || !BIBLE.b) return;
+    var doneByBook = new Array(BIBLE.b.length);
+    for(var i=0;i<BIBLE.b.length;i++) doneByBook[i] = 0;
+    try{
+      for(var k=0;k<localStorage.length;k++){
+        var key = localStorage.key(k);
+        if(key && key.indexOf("done:") === 0){
+          var p = key.split(":");
+          var bi = parseInt(p[1], 10);
+          if(!isNaN(bi) && bi >= 0 && bi < doneByBook.length) doneByBook[bi]++;
+        }
+      }
+    }catch(e){}
+    var grandTotal = 0, grandDone = 0;
+    var rows = [];
+    for(var b=0;b<BIBLE.b.length;b++){
+      var chs = BIBLE.b[b], bTot = 0;
+      for(var c=0;c<chs.length;c++) bTot += chs[c].length;
+      var bDone = Math.min(bTot, doneByBook[b]);
+      grandTotal += bTot;
+      grandDone += bDone;
+      if(bstatFilter === "ot" && b >= 39) continue;
+      if(bstatFilter === "nt" && b < 39) continue;
+      if(bstatFilter === "done" && bDone === 0) continue;
+      var pct = bTot ? Math.round((bDone / bTot) * 1000) / 10 : 0;
+      rows.push('<div class="bstat-row"><div class="bstat-top"><span class="bstat-name">' + BIBLE.n[b] + '</span><span class="bstat-cnt">' + bDone.toLocaleString("ko-KR") + ' / ' + bTot.toLocaleString("ko-KR") + '절 (' + pct + '%)</span></div><div class="bstat-bar"><i style="width:' + Math.min(100, pct) + '%"></i></div></div>');
+    }
+    var grandPct = grandTotal ? Math.round((grandDone / grandTotal) * 1000) / 10 : 0;
+    if(totEl) totEl.textContent = grandDone.toLocaleString("ko-KR") + " / " + grandTotal.toLocaleString("ko-KR") + "절 (" + grandPct + "%)";
+    listEl.innerHTML = rows.length ? rows.join("") : '<p class="set-note" style="text-align:center;padding:24px 0">아직 필사한 책이 없어요.</p>';
+  }
+  (function(){
+    var tabs = document.getElementById("bstatTabs");
+    if(!tabs) return;
+    tabs.addEventListener("click", function(e){
+      var btn = e.target.closest(".bstat-tab");
+      if(!btn) return;
+      bstatFilter = btn.dataset.filter || "all";
+      Array.prototype.forEach.call(tabs.querySelectorAll(".bstat-tab"), function(b){
+        b.classList.toggle("on", b === btn);
+      });
+      renderBibleStats();
+    });
+  })();
   function renderGradeLegend(){
     var el = document.getElementById("gradeLegend");
     if(!el) return;
@@ -1357,13 +1451,6 @@
   function toggleToday(){
     if(editingOn()) return;
     var ds = fmt(today);
-    if(getStamp(ds)){
-      if(grade().done) addVerses(sel.v2 - sel.v1 + 1);
-      var up = lastStageUp;
-      nextReading();
-      if(up) showStageUp(up);
-      return;
-    }
     var g = grade();
     if(!g.typedLen){
       toast("먼저 말씀을 옮겨 적어 주세요");
@@ -1372,9 +1459,18 @@
       return;
     }
     if(!g.done){
-      toast("한 절 이상 완성해야 인증돼요", 2600);
+      toast("말씀과 다른 부분이 있어요. 올바르게 필사해 보아요!", 2600);
       editor.classList.add("shake");
       setTimeout(function(){ editor.classList.remove("shake"); }, 420);
+      return;
+    }
+    if(getStamp(ds)){
+      for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem("done:"+sel.b+":"+sel.c+":"+k, ds); }catch(e){} }
+      addVerses(sel.v2 - sel.v1 + 1);
+      var up = lastStageUp;
+      nextReading();
+      renderCal();
+      if(up) showStageUp(up);
       return;
     }
     setWrite(ds, editorText().trim());
@@ -2036,7 +2132,7 @@
   /* ---------- 화면 문구 ---------- */
   var TXT_DEF = {
     splashTitle:"말씀 필사", splashEye:"Daily Scripture",
-    doneBtn:"필사 완료", moreBtn:"더 읽기 →",
+    doneBtn:"도장 받기", moreBtn:"도장 받기",
     reciteHint:"외운 말씀을 소리 내어 읽으면 글로 바뀝니다",
     partyT1:"오늘의 필사 완료", partyT2:"말씀 한 장, 마음에 새겼습니다"
   };
