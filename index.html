@@ -1693,7 +1693,17 @@
   editor.addEventListener("blur", function(){ setTimeout(kbCheck, 260); });
 
   editor.addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); toggleToday(); }
+    if(e.key !== "Enter") return;
+    if(e.isComposing || e.keyCode === 229) return;
+    if(e.ctrlKey || e.metaKey){ e.preventDefault(); toggleToday(); return; }
+    var g = grade();
+    if(g.targetLen > 0 && g.typedLen >= g.targetLen){
+      e.preventDefault();
+      toggleToday();
+      return;
+    }
+    e.preventDefault();
+    document.execCommand("insertText", false, "\n");
   });
   editor.addEventListener("paste", function(e){
     e.preventDefault();
