@@ -801,7 +801,8 @@
       <div class="set-title">필사 알림</div>
       <p class="set-desc">알림 받고 싶은 때를 여러 개 골라요. 고른 뒤 시간을 다이얼로 맞출 수 있어요.</p>
       <div class="noti-row" id="notiRowSettings"></div>
-      <p class="set-note">지금은 앱 안 알림이 아니라, 제가 말씀 인증 시간을 알려 드리는 방식으로 도울 수 있어요.</p>
+      <button class="set-btn" id="icsBtn" style="margin-top:12px">📅 캘린더에 매일 알림 추가</button>
+      <p class="set-note">고른 시간대로 매일 반복되는 캘린더 파일(.ics)을 내려받아 폰 캘린더에 추가하면 정해진 시간에 알림이 울려요.</p>
     </div>
 
     <div class="card">
@@ -2155,6 +2156,58 @@
     document.getElementById("timeOff").addEventListener("click", function(){
       setNotify(getNotify().filter(function(x){ return x.k !== timeSlot; }));
       renderNoti(); close();
+    });
+    var icsBtn = document.getElementById("icsBtn");
+    if(icsBtn) icsBtn.addEventListener("click", function(){
+      var list = getNotify();
+      if(!list.length){ toast("먼저 위에서 알림 받을 때를 골라 주세요", 2200); return; }
+      var now = new Date();
+      var y = now.getFullYear(), m = ("0"+(now.getMonth()+1)).slice(-2), d = ("0"+now.getDate()).slice(-2);
+      var baseDate = "" + y + m + d;
+      var stamp = baseDate + "T000000Z";
+      var lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Petra//Bible Handwriting//KO",
+        "CALSCALE:GREGORIAN"
+      ];
+      for(var i=0;i<list.length;i++){
+        var parts = (list[i].t || "07:00").split(":");
+        var hh = ("0"+(parseInt(parts[0],10)||7)).slice(-2);
+        var mm = ("0"+(parseInt(parts[1],10)||0)).slice(-2);
+        var endMin = (parseInt(parts[0],10)||7)*60 + (parseInt(parts[1],10)||0) + 15;
+        var eh = ("0"+(Math.floor(endMin/60)%24)).slice(-2);
+        var em = ("0"+(endMin%60)).slice(-2);
+        var label = "";
+        for(var j=0;j<SLOTS.length;j++){ if(SLOTS[j][0]===list[i].k) label = SLOTS[j][1]; }
+        lines.push(
+          "BEGIN:VEVENT",
+          "UID:petra-" + list[i].k + "-" + hh + mm + "@gospel201.github.io",
+          "DTSTAMP:" + stamp,
+          "DTSTART;TZID=Asia/Seoul:" + baseDate + "T" + hh + mm + "00",
+          "DTEND;TZID=Asia/Seoul:" + baseDate + "T" + eh + em + "00",
+          "RRULE:FREQ=DAILY",
+          "SUMMARY:말씀 필사 시간" + (label ? " (" + label + ")" : ""),
+          "DESCRIPTION:오늘의 말씀을 손으로 옮겨 적어 보세요.\\nhttps://gospel201.github.io/petra/",
+          "URL:https://gospel201.github.io/petra/",
+          "BEGIN:VALARM",
+          "TRIGGER:PT0M",
+          "ACTION:DISPLAY",
+          "DESCRIPTION:말씀 필사 시간이에요",
+          "END:VALARM",
+          "END:VEVENT"
+        );
+      }
+      lines.push("END:VCALENDAR");
+      var blob = new Blob([lines.join("\r\n")], {type:"text/calendar;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "petra-notify.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+      toast("캘린더 파일(.ics)을 내려받았어요. 열어서 캘린더에 추가해 주세요!", 2800);
     });
   })();
 
