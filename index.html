@@ -923,7 +923,7 @@
     <div class="card">
       <div class="set-title">개발자 후원</div>
       <p class="set-desc">말씀 필사 웹과 앱이 꾸준히 운영될 수 있도록 개발비를 후원해 주실 수 있어요.</p>
-      <button class="set-btn ghost" id="donateBtn">☕ 개발자에게 커피 한 잔 후원하기</button>
+      <a class="set-btn ghost" id="donateBtn" href="https://litt.ly/petra.com" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none">☕ 개발자에게 커피 한 잔 후원하기</a>
     </div>
 
     <div class="card">
@@ -2247,12 +2247,6 @@
   ];
   function devOnboard(){ return location.search.indexOf("dev=1") >= 0; }
   function applyDev(){ document.body.classList.toggle("dev", devOnboard()); }
-  (function(){
-    var db = document.getElementById("donateBtn");
-    if(db) db.addEventListener("click", function(){
-      toast("후원 링크가 곧 연결될 예정이에요. 응원해 주셔서 감사해요!", 2600);
-    });
-  })();
   function theme(){ return localStorage.getItem("pref:theme") === "clay" ? "clay" : "paper"; }
   function applyTheme(){ document.body.classList.remove("clay"); }
   function obSave(){
