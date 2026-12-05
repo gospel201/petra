@@ -711,11 +711,14 @@
     #pageSet.on{
       display:grid;
       grid-template-columns:1fr 1fr;
-      gap:18px;
+      gap:14px;
       align-items:start;
-      max-width:900px;
+      max-width:960px;
       margin:0 auto;
       width:100%;
+      max-height:calc(100vh - 112px);
+      overflow-y:auto;
+      padding-right:4px;
     }
     #pageSet .card{margin-bottom:0}
     .tabbar{
@@ -765,6 +768,16 @@
   .bstat-cnt{font-size:11.5px;font-weight:600;color:#5c6b7e}
   .bstat-bar{height:5px;border-radius:999px;background:rgba(47,93,140,.12);overflow:hidden}
   .bstat-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f5d8c,#5a8ec2);width:0}
+  .bstat-lock{
+    margin-top:4px;padding:14px 12px;border-radius:12px;text-align:center;
+    background:rgba(47,93,140,.06);border:1px dashed rgba(47,93,140,.25);
+  }
+  .bstat-lock p{margin:0 0 8px;font-size:12px;color:#4a5566;line-height:1.5}
+  .bstat-lock button{
+    padding:7px 14px;border-radius:999px;border:none;cursor:pointer;
+    background:#2f5d8c;color:#fff;font-size:12px;font-weight:700;
+  }
+  body.member .ad-slot{display:none !important}
 </style>
 </head>
 <body>
@@ -890,6 +903,24 @@
       <p class="set-desc">알림 받고 싶은 때를 여러 개 골라요. 고른 뒤 시간을 다이얼로 맞출 수 있어요.</p>
       <div class="noti-row" id="notiRowSettings"></div>
       <p class="set-note">정해진 시간에 알림을 보내는 웹 푸시 기능은 서버 연결과 함께 추가될 예정이에요.</p>
+    </div>
+
+    <div class="card">
+      <div class="set-title">멤버십</div>
+      <p class="set-desc">멤버십에 가입하면 <b>광고 없이</b> 필사하고, <b>성경 66권 전체 통계</b>를 모두 확인할 수 있어요. (무료 버전은 절반인 33권까지)</p>
+      <div class="rowline"><span>현재 상태</span><b id="memberStatus" style="font-size:12.5px;color:#2f5d8c">무료 이용 중</b></div>
+      <button class="set-btn" id="memberBtn" style="margin-top:8px">✨ 멤버십 가입하기</button>
+    </div>
+
+    <div class="card">
+      <div class="set-title">개발자 후원</div>
+      <p class="set-desc">말씀 필사 웹과 앱이 꾸준히 운영될 수 있도록 개발비를 후원해 주실 수 있어요.</p>
+      <button class="set-btn ghost" id="donateBtn">☕ 개발자에게 커피 한 잔 후원하기</button>
+    </div>
+
+    <div class="card">
+      <div class="set-title">성경 본문 및 저작권 안내</div>
+      <p class="set-note" style="margin-top:0">저작권 문제로 보호기간이 만료된 <b>개역한글판(1961)</b> 본문을 사용하고 있어요. 개역개정판은 대한성서공회 사용 허가 후 반영될 예정입니다.</p>
     </div>
 
     <div class="card">
@@ -1380,6 +1411,9 @@
       }
     }catch(e){}
     var grandTotal = 0, grandDone = 0, otTotal = 0, otDone = 0, ntTotal = 0, ntDone = 0, startedBooks = 0;
+    var member = isMember();
+    var maxFreeBooks = Math.floor(BIBLE.b.length / 2); // 무료 버전: 절반(33권)까지
+    var lockedSkipped = 0;
     var rows = [];
     for(var b=0;b<BIBLE.b.length;b++){
       var chs = BIBLE.b[b], bTot = 0;
@@ -1393,8 +1427,15 @@
       if(bstatFilter === "ot" && b >= 39) continue;
       if(bstatFilter === "nt" && b < 39) continue;
       if(bstatFilter === "done" && bDone === 0) continue;
+      if(!member && b >= maxFreeBooks){
+        lockedSkipped++;
+        continue;
+      }
       var pct = bTot ? Math.round((bDone / bTot) * 1000) / 10 : 0;
       rows.push('<div class="bstat-row"><div class="bstat-top"><span class="bstat-name">' + BIBLE.n[b] + '</span><span class="bstat-cnt">' + bDone.toLocaleString("ko-KR") + ' / ' + bTot.toLocaleString("ko-KR") + '절 (' + pct + '%)</span></div><div class="bstat-bar"><i style="width:' + Math.min(100, pct) + '%"></i></div></div>');
+    }
+    if(!member && (lockedSkipped > 0 || bstatFilter === "nt")){
+      rows.push('<div class="bstat-lock"><p>🔒 무료 버전은 성경 절반(' + maxFreeBooks + '권)까지 통계를 볼 수 있어요.<br>나머지 성경 전체 통계는 멤버십에서 열려요.</p><button id="bstatUnlockBtn">멤버십 안내 보기</button></div>');
     }
     var grandPct = grandTotal ? Math.round((grandDone / grandTotal) * 1000) / 10 : 0;
     var circ = 301.59;
@@ -1413,6 +1454,11 @@
     if(bkBar) bkBar.style.width = Math.min(100, (startedBooks/66)*100) + "%";
     if(totEl) totEl.textContent = grandDone.toLocaleString("ko-KR") + " / " + grandTotal.toLocaleString("ko-KR") + "절";
     listEl.innerHTML = rows.length ? rows.join("") : '<p class="set-note" style="text-align:center;padding:24px 0">아직 필사한 책이 없어요.</p>';
+    var ul = document.getElementById("bstatUnlockBtn");
+    if(ul) ul.addEventListener("click", function(){
+      var setTab = document.querySelector('.tabbar button[data-page="pageSet"]');
+      if(setTab) setTab.click();
+    });
   }
   (function(){
     var tabs = document.getElementById("bstatTabs");
@@ -2325,6 +2371,32 @@
   ];
   function devOnboard(){ return location.search.indexOf("dev=1") >= 0; }
   function applyDev(){ document.body.classList.toggle("dev", devOnboard()); }
+  function syncMemberUI(){
+    var on = isMember();
+    document.body.classList.toggle("member", on);
+    var st = document.getElementById("memberStatus");
+    if(st) st.textContent = on ? "멤버십 이용 중 (광고 제거 · 전체 통계)" : "무료 이용 중 (성경 절반 통계)";
+    var mb = document.getElementById("memberBtn");
+    if(mb) mb.textContent = on ? "✨ 멤버십 이용 중" : "✨ 멤버십 가입하기";
+  }
+  (function(){
+    syncMemberUI();
+    var mb = document.getElementById("memberBtn");
+    if(mb) mb.addEventListener("click", function(){
+      if(devOnboard()){
+        var next = !isMember();
+        try{ localStorage.setItem("pref:member", next ? "1" : "0"); }catch(e){}
+        syncMemberUI(); renderBibleStats();
+        toast(next ? "멤버십 모드(미리보기)를 켰어요" : "무료 모드로 돌아갔어요", 2200);
+        return;
+      }
+      toast("멤버십 결제는 정식 오픈과 함께 연결될 예정이에요!", 2600);
+    });
+    var db = document.getElementById("donateBtn");
+    if(db) db.addEventListener("click", function(){
+      toast("후원 링크가 곧 연결될 예정이에요. 응원해 주셔서 감사해요!", 2600);
+    });
+  })();
   function theme(){ return localStorage.getItem("pref:theme") === "clay" ? "clay" : "paper"; }
   function applyTheme(){ document.body.classList.remove("clay"); }
   function obSave(){
