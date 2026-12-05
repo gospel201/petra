@@ -815,11 +815,6 @@
       <div class="editor" id="write" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" data-ph="위 말씀을 보며 한 글자씩 옮겨 적어 보세요"></div>
       <div class="bar"><i id="barFill"></i></div>
 
-      <div class="recite-row">
-        <button class="recite-btn" id="reciteBtn">🎤 암송하기</button>
-        <span class="recite-hint" id="reciteHint" data-txt="reciteHint">외운 말씀을 소리 내어 읽으면 글로 바뀝니다</span>
-      </div>
-
       <button class="done-btn" id="doneBtn" data-txt="doneBtn">도장 받기</button>
       <div class="grade-line" id="gradeLine"></div>
     </div>
@@ -892,7 +887,6 @@
       <label class="txt-row"><span>시작 화면 영문</span><input class="txt-input" data-txt="splashEye" placeholder="Daily Scripture"></label>
       <label class="txt-row"><span>완료 버튼</span><input class="txt-input" data-txt="doneBtn" placeholder="도장 받기"></label>
       <label class="txt-row"><span>다 읽은 뒤 버튼</span><input class="txt-input" data-txt="moreBtn" placeholder="도장 받기"></label>
-      <label class="txt-row"><span>암송 안내</span><input class="txt-input" data-txt="reciteHint" placeholder="외운 말씀을 소리 내어 읽으면 글로 바뀝니다"></label>
       <label class="txt-row"><span>축하 제목</span><input class="txt-input" data-txt="partyT1" placeholder="오늘의 필사 완료"></label>
       <label class="txt-row"><span>축하 부제</span><input class="txt-input" data-txt="partyT2" placeholder="말씀 한 장, 마음에 새겼습니다"></label>
       <button class="set-btn" id="txtSave">문구 저장</button>
@@ -959,25 +953,6 @@
     <div class="sheet-actions">
       <button id="sheetCancel">취소</button>
       <button class="primary" id="sheetOk">이 구절로</button>
-    </div>
-  </div>
-</div>
-
-<div class="sheet-bg" id="micHelp">
-  <div class="sheet">
-    <div class="sheet-head"><b>마이크를 허용해 주세요</b><button id="micHelpClose">×</button></div>
-    <p class="mic-lede">암송하기는 휴대폰 마이크를 씁니다. 권한을 켜면 바로 다시 들을 수 있어요.</p>
-    <ol class="mic-steps">
-      <li>휴대폰 <b>설정</b> 앱을 열어요</li>
-      <li><b>애플리케이션</b> → <b>Pickle</b>(피클) → <b>권한</b></li>
-      <li><b>마이크</b>를 <b>허용</b>으로 바꾸고, <b>음성 녹음·전화</b> 권한도 함께 확인해요</li>
-      <li>이 화면으로 돌아와 <b>다시 시도</b>를 누르면 돼요</li>
-    </ol>
-    <p class="mic-reason" id="micReason"></p>
-    <p class="mic-alt">글로 쓰는 게 더 편하면 그냥 입력칸에 타이핑해도 돼요. 키보드 마이크 버튼으로도 말할 수 있어요.</p>
-    <div class="sheet-actions">
-      <button id="micHelpLater">나중에</button>
-      <button class="primary" id="micRetry">다시 시도</button>
     </div>
   </div>
 </div>
@@ -1727,114 +1702,6 @@
     repaint(true); updateProgress(); saveSoon();
   });
 
-  /* ---------- 암송하기 (STT) ---------- */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var recog = null, listening = false, reciteBase = "";
-  var reciteBtn = document.getElementById("reciteBtn");
-  var reciteHint = document.getElementById("reciteHint");
-  function setReciteUI(on){
-    listening = on;
-    reciteBtn.classList.toggle("on", on);
-    reciteBtn.textContent = on ? "⏹ 듣는 중 · 멈추기" : "🎤 암송하기";
-  }
-
-  /* 마이크 권한 안내 */
-  function openMicHelp(reason){
-    var el = document.getElementById("micReason");
-    if(el) el.textContent = reason || "";
-    document.getElementById("micHelp").classList.add("on");
-  }
-  function closeMicHelp(){ document.getElementById("micHelp").classList.remove("on"); }
-  document.getElementById("micHelpClose").addEventListener("click", closeMicHelp);
-  document.getElementById("micHelpLater").addEventListener("click", closeMicHelp);
-  document.getElementById("micRetry").addEventListener("click", function(){
-    closeMicHelp();
-    startRecite();
-  });
-
-  /* 마이크 권한 확인: 가능하면 사용자에게 허용 창을 띄우고 바로 정리 */
-  function askMicPermission(cb){
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ cb("unknown"); return; }
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      cb("granted");
-    }).catch(function(e){ cb((e && e.name) || "error"); });
-  }
-
-  function startRecite(){
-    if(!SR){
-      openMicHelp("이 화면에서는 음성 인식 기능이 없어요. 키보드의 마이크 버튼을 써 주세요.");
-      return;
-    }
-    if(listening){ try{ if(recog) recog.stop(); }catch(e){} return; }
-    try{
-      recog = new SR();
-      recog.lang = "ko-KR";
-      recog.continuous = true;
-      recog.interimResults = true;
-      reciteBase = editorText();
-      recog.onresult = function(e){
-        var fin = "", interim = "";
-        for(var i=e.resultIndex; i<e.results.length; i++){
-          if(e.results[i].isFinal) fin += e.results[i][0].transcript;
-          else interim += e.results[i][0].transcript;
-        }
-        if(fin){
-          reciteBase = (reciteBase + " " + fin).replace(/\s+/g, " ").trim();
-          editor.textContent = reciteBase;
-          repaint(false); updateProgress(); setWrite(fmt(today), reciteBase);
-          reciteHint.textContent = "방금 들은 말이 글로 들어갔어요. 틀린 글자는 타이핑으로 고치세요";
-        } else if(interim){
-          reciteHint.textContent = "듣는 중… " + interim;
-        }
-      };
-      recog.onerror = function(ev){
-        setReciteUI(false);
-        var er = ev && ev.error;
-        if(er === "not-allowed" || er === "service-not-allowed"){
-          openMicHelp("마이크가 차단되어 있어요. 설정에서 허용해 주세요.");
-        } else if(er === "no-speech"){
-          toast("소리가 안 들렸어요. 다시 눌러 주세요", 2600);
-        } else if(er === "aborted"){
-          reciteHint.textContent = "멈췄어요";
-        } else if(er === "network"){
-          toast("음성 인식 서버에 연결하지 못했어요", 2600);
-        } else {
-          openMicHelp("음성 인식을 시작하지 못했어요 (" + er + ")");
-        }
-      };
-      recog.onend = function(){
-        setReciteUI(false);
-        reciteHint.textContent = "틀린 글자는 눌러서 타이핑으로 고치세요";
-        ensureCaretVisible();
-      };
-      recog.start();
-      setReciteUI(true);
-      reciteHint.textContent = "듣는 중… 말씀을 소리 내어 읽어 보세요";
-    }catch(e){
-      setReciteUI(false);
-      openMicHelp("음성 인식을 시작하지 못했어요. 설정에서 마이크를 허용한 뒤 다시 시도해 주세요.");
-    }
-  }
-
-  reciteBtn.addEventListener("click", function(){
-    if(listening){ try{ if(recog) recog.stop(); }catch(e){} return; }
-    if(!SR){ openMicHelp("이 화면에서는 음성 인식 기능이 없어요."); return; }
-    askMicPermission(function(state){
-      /* 허용 창이 뜨지 않는 환경도 있으니, 막혔다고 단정하지 않고 인식도 한 번 더 시도한다 */
-      if(state === "NotAllowedError" || state === "SecurityError"){
-        startRecite();
-        setTimeout(function(){
-          if(!listening && !recog){
-            openMicHelp("휴대폰 설정에서 Pickle 앱의 마이크 권한을 허용해 주세요.");
-          }
-        }, 1200);
-        return;
-      }
-      startRecite();
-    });
-  });
-
   /* ---------- 읽은 구절 수와 도장 등급 ---------- */
   function getVerses(){
     var v = localStorage.getItem("verses:total");
@@ -2238,7 +2105,6 @@
   var TXT_DEF = {
     splashTitle:"말씀 필사", splashEye:"Daily Scripture",
     doneBtn:"도장 받기", moreBtn:"도장 받기",
-    reciteHint:"외운 말씀을 소리 내어 읽으면 글로 바뀝니다",
     partyT1:"오늘의 필사 완료", partyT2:"말씀 한 장, 마음에 새겼습니다"
   };
   function t(k){
@@ -2257,7 +2123,6 @@
     var b = document.querySelector("#splash .eyebrow"); if(b) b.textContent = t("splashEye");
     var c = document.querySelector(".party-text .t1"); if(c) c.textContent = t("partyT1");
     var d = document.querySelector(".party-text .t2"); if(d) d.textContent = t("partyT2");
-    var e = document.getElementById("reciteHint"); if(e) e.textContent = t("reciteHint");
     var f = document.getElementById("doneBtn");
     if(f) f.textContent = getStamp(fmt(today)) ? t("moreBtn") : t("doneBtn");
   }
