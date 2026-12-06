@@ -926,6 +926,23 @@
 
   <!-- 설정 -->
   <section class="page" id="pageSet">
+    <div class="card" id="authCard">
+      <div class="set-title">계정 및 기기 동기화</div>
+      <div id="authOut">
+        <p class="set-desc">구글 계정으로 로그인하면 필사 기록과 진행 상황이 클라우드에 저장되어 다른 기기에서도 이어서 쓸 수 있어요.</p>
+        <button class="set-btn" id="googleLoginBtn">Google로 로그인</button>
+      </div>
+      <div id="authIn" style="display:none">
+        <p class="set-desc" id="authUserText" style="font-weight:700;color:var(--ink)"></p>
+        <p class="set-note" id="authSyncText" style="margin:0 0 10px">동기화 대기 중</p>
+        <div style="display:flex;gap:8px">
+          <button class="set-btn" id="syncNowBtn" style="flex:1">지금 동기화</button>
+          <button class="set-btn ghost" id="logoutBtn" style="flex:1">로그아웃</button>
+        </div>
+      </div>
+      <p class="set-note" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">개인정보처리방침 보기</a></p>
+    </div>
+
     <div class="card dev-only" id="textCard">
       <div class="set-title">문구 바꾸기 <span class="dev-badge">개발자</span></div>
       <p class="set-desc">앱에 나오는 문구를 직접 고칠 수 있어요. 비워 두면 기본 문구로 돌아갑니다.</p>
@@ -1089,6 +1106,9 @@
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="data-kr.js"></script>
 <script src="native-notifications.js"></script>
 <script>
@@ -1123,9 +1143,9 @@
   }
 
   function getStamp(ds){ return localStorage.getItem(PK("stamp:"+ds)) === "1"; }
-  function setStamp(ds,v){ try{ if(v) localStorage.setItem(PK("stamp:"+ds),"1"); else localStorage.removeItem(PK("stamp:"+ds)); return true; }catch(e){ return false; } }
+  function setStamp(ds,v){ try{ if(v) localStorage.setItem(PK("stamp:"+ds),"1"); else localStorage.removeItem(PK("stamp:"+ds)); scheduleSync(); return true; }catch(e){ return false; } }
   function getWrite(ds){ return localStorage.getItem(PK("written:"+ds)) || ""; }
-  function setWrite(ds,t){ try{ if(t) localStorage.setItem(PK("written:"+ds),t); else localStorage.removeItem(PK("written:"+ds)); return true; }catch(e){ return false; } }
+  function setWrite(ds,t){ try{ if(t) localStorage.setItem(PK("written:"+ds),t); else localStorage.removeItem(PK("written:"+ds)); scheduleSync(); return true; }catch(e){ return false; } }
   function getPhoto(ds){ return localStorage.getItem(PK("photo:"+ds)) || ""; }
   function setPhoto(ds,v){ try{ if(v) localStorage.setItem(PK("photo:"+ds),v); else localStorage.removeItem(PK("photo:"+ds)); return true; }catch(e){ return false; } }
 
@@ -1154,6 +1174,7 @@
   function setSel(ds, sel){
     try{ localStorage.setItem(PK("sel:"+ds), JSON.stringify(sel)); }catch(e){}
     try{ localStorage.setItem(PK("src:"+ds), refLabel(sel)); }catch(e){}
+    scheduleSync();
   }
   function verses(s){ return BIBLE.b[s.b][s.c-1] || []; }
   function refLabel(s){
@@ -1215,6 +1236,7 @@
   function applyVersion(v){
     VER = v;
     try{ localStorage.setItem("pref:ver", v); }catch(e){}
+    scheduleSync();
     BIBLE = (v === "kjv" && window.BIBLE_KJV) ? window.BIBLE_KJV : window.BIBLE_KR;
     syncVerChips();
     sel = clampSel(getSel(fmt(today)) || sel || DEF);
@@ -2001,6 +2023,157 @@
   if(accountBtn) accountBtn.addEventListener("click", function(){
     toast("계정 동기화는 서버 준비 단계예요. 준비되면 알려 드릴게요", 3000);
   });
+
+  /* ---------- Firebase Auth & Firestore 동기화 ---------- */
+  var fbUser = null, fbDb = null, fbSyncTimer = null, fbPulling = false;
+  function scheduleSync(){
+    if(fbPulling || !fbUser || !fbDb) return;
+    clearTimeout(fbSyncTimer);
+    fbSyncTimer = setTimeout(function(){ syncPush(false); }, 1500);
+  }
+  function setSyncStatus(msg){
+    var el = document.getElementById("authSyncText");
+    if(el) el.textContent = msg;
+  }
+  function renderAuthUI(){
+    var outEl = document.getElementById("authOut");
+    var inEl = document.getElementById("authIn");
+    var userEl = document.getElementById("authUserText");
+    if(!outEl || !inEl) return;
+    if(fbUser){
+      outEl.style.display = "none";
+      inEl.style.display = "block";
+      if(userEl) userEl.textContent = (fbUser.displayName ? fbUser.displayName + " · " : "") + (fbUser.email || "Google 계정");
+    } else {
+      outEl.style.display = "block";
+      inEl.style.display = "none";
+    }
+  }
+  function syncPush(showToast){
+    if(!fbUser || !fbDb) return Promise.resolve();
+    var items = collectData();
+    var nowMs = Date.now();
+    setSyncStatus("저장 중...");
+    return fbDb.collection("users").doc(fbUser.uid).collection("petra").doc("state").set({
+      items: items,
+      clientUpdatedAt: nowMs,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).then(function(){
+      try{ localStorage.setItem("pref:lastSyncClientAt", String(nowMs)); }catch(e){}
+      var t = new Date();
+      var hh = String(t.getHours()).padStart(2,"0"), mm = String(t.getMinutes()).padStart(2,"0");
+      setSyncStatus("동기화 완료 (" + hh + ":" + mm + ")");
+      if(showToast) toast("클라우드에 저장했어요", 2000);
+    }).catch(function(err){
+      var code = (err && err.code) || "";
+      if(code === "permission-denied"){
+        setSyncStatus("권한 설정 필요 (Firestore 규칙 확인)");
+        if(showToast) toast("Firestore 보안 규칙 확인이 필요해요", 3200);
+      } else {
+        setSyncStatus("동기화 실패: " + (code || "네트워크 오류"));
+        if(showToast) toast("동기화에 실패했어요", 2400);
+      }
+    });
+  }
+  function refreshAllAfterSync(){
+    try{ VER = (localStorage.getItem("pref:ver") === "kjv") ? "kjv" : "kr"; }catch(e){ VER = "kr"; }
+    function applyUI(){
+      BIBLE = (VER === "kjv" && window.BIBLE_KJV) ? window.BIBLE_KJV : window.BIBLE_KR;
+      syncVerChips();
+      sel = clampSel(getSel(fmt(today)) || DEF);
+      renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton();
+      renderCal(); renderGive(); updateGrade(); renderBibleStats(); renderNoti(); syncSwitches(); updateBackupInfo();
+    }
+    if(VER === "kjv" && !window.BIBLE_KJV){ loadKJV(applyUI); } else { applyUI(); }
+  }
+  function syncPull(user){
+    if(!user || !fbDb) return;
+    setSyncStatus("기록 불러오는 중...");
+    fbDb.collection("users").doc(user.uid).collection("petra").doc("state").get().then(function(doc){
+      var localData = collectData();
+      var localEmpty = (countKeys(localData) === 0);
+      var hasLocalDone = false;
+      for(var lk in localData){ if(lk.indexOf("done:") === 0 || lk.indexOf("kjv:done:") === 0){ hasLocalDone = true; break; } }
+      if(doc.exists && doc.data() && doc.data().items){
+        var cloud = doc.data().items || {};
+        var cloudAt = Number(doc.data().clientUpdatedAt || 0);
+        var localAt = Number(localStorage.getItem("pref:lastSyncClientAt") || 0);
+        fbPulling = true;
+        try{
+          if(localEmpty && !hasLocalDone){
+            for(var k in cloud){
+              if(KEEP.test(k) && typeof cloud[k] === "string") localStorage.setItem(k, cloud[k]);
+            }
+          } else {
+            for(var k2 in cloud){
+              if(!KEEP.test(k2) || typeof cloud[k2] !== "string") continue;
+              var cur = localStorage.getItem(k2);
+              if(cur === null || cloudAt > localAt){
+                localStorage.setItem(k2, cloud[k2]);
+              }
+            }
+          }
+          localStorage.setItem("pref:lastSyncClientAt", String(Math.max(cloudAt, localAt, Date.now())));
+        }catch(e){}
+        fbPulling = false;
+        refreshAllAfterSync();
+        var merged = collectData();
+        var needPush = false;
+        for(var mk in merged){ if(cloud[mk] !== merged[mk]){ needPush = true; break; } }
+        if(needPush){ syncPush(false); }
+        else { setSyncStatus("동기화 완료"); }
+      } else {
+        syncPush(false);
+      }
+    }).catch(function(err){
+      var code = (err && err.code) || "";
+      setSyncStatus(code === "permission-denied" ? "권한 설정 필요 (Firestore 규칙 확인)" : "불러오기 실패");
+    });
+  }
+  (function initFirebase(){
+    if(!window.firebase) return;
+    try{
+      var cfg = {
+        apiKey: "AIzaSyD6rpKqZLRkQG3GIjxxVlXPxC9OyAND-x0",
+        authDomain: "petra-bible.firebaseapp.com",
+        projectId: "petra-bible",
+        storageBucket: "petra-bible.firebasestorage.app",
+        messagingSenderId: "859093679888",
+        appId: "1:859093679888:web:95d70501069559e7506f95",
+        measurementId: "G-12CHBBW6WF"
+      };
+      if(!firebase.apps.length) firebase.initializeApp(cfg);
+      var auth = firebase.auth();
+      fbDb = firebase.firestore();
+      auth.onAuthStateChanged(function(user){
+        fbUser = user || null;
+        renderAuthUI();
+        if(fbUser) syncPull(fbUser);
+      });
+      var loginBtn = document.getElementById("googleLoginBtn");
+      if(loginBtn) loginBtn.addEventListener("click", function(){
+        var provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then(function(){
+          toast("로그인되었어요", 2000);
+        }).catch(function(err){
+          var code = (err && err.code) || "";
+          if(code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment"){
+            auth.signInWithRedirect(provider);
+          } else if(code === "auth/unauthorized-domain"){
+            toast("Firebase 인증 도메인에 사이트 주소를 추가해 주세요", 3600);
+          } else if(code !== "auth/popup-closed-by-user"){
+            toast("로그인에 실패했어요: " + (code || "오류"), 3000);
+          }
+        });
+      });
+      var logoutBtn = document.getElementById("logoutBtn");
+      if(logoutBtn) logoutBtn.addEventListener("click", function(){
+        auth.signOut().then(function(){ toast("로그아웃했어요", 1800); });
+      });
+      var syncBtn = document.getElementById("syncNowBtn");
+      if(syncBtn) syncBtn.addEventListener("click", function(){ syncPush(true); });
+    }catch(e){}
+  })();
   document.getElementById("soundSwitch").addEventListener("click", function(){
     var next = !soundOn();
     try{ localStorage.setItem("pref:sound", next ? "1" : "0"); }catch(e){}
@@ -2259,7 +2432,7 @@
   var SLOTS = [["dawn","새벽","05:00"],["morning","아침","07:00"],["noon","점심","12:00"],["evening","저녁","19:00"],["night","밤","22:00"]];
   var timeSlot = "", timeHour = 7, timeMin = 0;
   function getNotify(){ try{ var a = JSON.parse(localStorage.getItem("pref:notify") || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-  function setNotify(a){ try{ localStorage.setItem("pref:notify", JSON.stringify(a)); }catch(e){} }
+  function setNotify(a){ try{ localStorage.setItem("pref:notify", JSON.stringify(a)); }catch(e){} scheduleSync(); }
   function notifyTime(k){ var l = getNotify().filter(function(x){ return x.k === k; }); return l.length ? l[0].t : ""; }
   function renderNoti(){
     var rows = [document.getElementById("notiRowOb"), document.getElementById("notiRowSettings")];
