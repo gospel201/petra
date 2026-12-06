@@ -303,6 +303,8 @@
 
   /* 본문 버전 전환 */
   .ver-row{display:flex;gap:6px;margin:0 0 11px}
+  .card-head .ver-row{gap:4px;margin:0;flex:0 0 auto}
+  .card-head .ver-chip{padding:6px 10px;font-size:11.5px;letter-spacing:0}
   .ver-chip{flex:0 0 auto;padding:7px 15px;border-radius:999px;border:1px solid var(--card-line);
     background:rgba(255,255,255,.55);color:var(--ink-2);font-family:inherit;font-size:12.5px;
     font-weight:700;letter-spacing:.01em;cursor:pointer;transition:background .18s,color .18s}
@@ -830,17 +832,13 @@
   <!-- 필사 -->
   <section class="page on" id="pageWrite">
     <div class="card">
-      <div class="ver-row">
-        <button class="ver-chip" data-ver="kr">개역한글</button>
-        <button class="ver-chip" data-ver="kjv">KJV</button>
-      </div>
       <div class="card-head">
         <button class="ref-btn" id="openSheet"><span id="refLabel">—</span><span class="arw">▾</span></button>
+        <div class="ver-row">
+          <button class="ver-chip" data-ver="kr">개역한글</button>
+          <button class="ver-chip" data-ver="kjv">KJV</button>
+        </div>
         <div class="ctrl-wrap">
-          <button class="rbtn" id="rangePlus" aria-label="필사 범위 늘리기">+</button>
-          <button class="rbtn" id="rangeMinus" aria-label="필사 범위 줄이기">−</button>
-          <span class="rcount" id="rangeCount">1절</span>
-          <span class="sep"></span>
           <button class="fbtn" id="fsPlus" aria-label="글씨 크게"><span class="g">가</span><span class="s">+</span></button>
           <button class="fbtn" id="fsMinus" aria-label="글씨 작게"><span class="g">가</span><span class="s">−</span></button>
         </div>
@@ -1211,10 +1209,8 @@
     if(!s || !BIBLE.b[s.b] || !BIBLE.b[s.b][s.c-1]) return DEF;
     var len = BIBLE.b[s.b][s.c-1].length;
     if(!len) return DEF;
-    var o = {b:s.b, c:s.c, v1:Math.min(s.v1, len), v2:Math.min(s.v2, len)};
-    if(o.v1 < 1) o.v1 = 1;
-    if(o.v2 < o.v1) o.v2 = o.v1;
-    return o;
+    var v1 = Math.min(Math.max(1, s.v1), len);
+    return {b:s.b, c:s.c, v1:v1, v2:v1};
   }
   function applyVersion(v){
     VER = v;
@@ -1244,17 +1240,6 @@
   /* ---------- 읽기 ---------- */
   function renderHeader(){
     document.getElementById("refLabel").textContent = refLabel(sel);
-    refreshRange();
-  }
-  function refreshRange(){
-    var total = verses(sel).length;
-    var cnt = document.getElementById("rangeCount");
-    var plus = document.getElementById("rangePlus");
-    var minus = document.getElementById("rangeMinus");
-    if(!cnt) return;
-    cnt.textContent = (sel.v2 - sel.v1 + 1) + "절";
-    plus.disabled = sel.v2 >= total;
-    minus.disabled = sel.v2 <= sel.v1;
   }
   function scrollToStart(){
     var host = document.getElementById("reader");
@@ -1288,13 +1273,12 @@
       row.appendChild(vn); row.appendChild(vt);
       (function(n, row){
         row.addEventListener("click", function(){
-          if(n > sel.v1 && n > sel.v2){
-            sel.v2 = n;
-          } else {
-            sel.v1 = n; sel.v2 = n;
-          }
+          if(n === sel.v1 && sel.v2 === sel.v1) return;
+          sel.v1 = n; sel.v2 = n;
           setSel(fmt(today), sel);
-          renderReader(); renderHeader(); updateProgress();
+          setWrite(fmt(today), "");
+          editor.textContent = "";
+          renderReader(); renderHeader(); repaint(false); updateProgress(); scrollToStart();
         });
       })(n, row);
       host.appendChild(row);
@@ -1433,7 +1417,7 @@
           cell.classList.add("stamped");
           var st = "";
           try{ st = localStorage.getItem(PK("stage:" + ds)) || ""; }catch(e){}
-          if(!st) st = stageOf(getVerses());
+          if(!st) st = "sd";
           cell.classList.add("st-" + st);
           var ch = document.createElement("span"); ch.className = "chk";
           ch.innerHTML = stageEmoji(st);
@@ -1637,19 +1621,18 @@
       return;
     }
     if(getStamp(ds)){
+      var beforeStage = stageOf(getVerses());
       for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
-      addVerses(sel.v2 - sel.v1 + 1);
-      var up = lastStageUp;
+      var up = stageOf(getVerses());
       nextReading();
       renderCal();
-      if(up) showStageUp(up);
+      if(up !== beforeStage) showStageUp(up);
       return;
     }
     setWrite(ds, editorText().trim());
     if(setStamp(ds,true)){
+      var beforeStage2 = stageOf(getVerses());
       for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
-      var beforeStage = stageOf(getVerses());
-      addVerses(sel.v2 - sel.v1 + 1);
       var afterStage = stageOf(getVerses());
       try{ localStorage.setItem(PK("stage:" + ds), afterStage); }catch(e){}
       goCalendar();
@@ -1657,11 +1640,11 @@
       playStampSound();
       showStampFx();
       setTimeout(function(){ refreshButton(); renderReader(); updateGrade(); }, 160);
-      if(afterStage !== beforeStage){
+      if(afterStage !== beforeStage2){
         lastStageUp = null;
         setTimeout(function(){ showStampFx({stage: afterStage}); }, 980);
         setTimeout(function(){
-          celebrate(stageName(afterStage) + " 단계", "읽은 구절 " + getVerses() + "절, 경계를 넘었어요");
+          celebrate(stageName(afterStage) + " 단계", "오늘 " + getVerses() + "절, 경계를 넘었어요");
         }, 1080);
         setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(afterStage) + " 단계", 3200); }, 2100);
         returnToWrite(4400);
@@ -1672,18 +1655,6 @@
     } else toast("저장 공간이 부족해요");
   }
   document.getElementById("doneBtn").addEventListener("click", toggleToday);
-
-  document.getElementById("rangePlus").addEventListener("click", function(){
-    var total = verses(sel).length;
-    if(sel.v2 >= total) return;
-    sel.v2++; setSel(fmt(today), sel);
-    renderHeader(); renderReader(); updateProgress();
-  });
-  document.getElementById("rangeMinus").addEventListener("click", function(){
-    if(sel.v2 <= sel.v1) return;
-    sel.v2--; setSel(fmt(today), sel);
-    renderHeader(); renderReader(); updateProgress();
-  });
 
   /* ---------- 다이얼 ---------- */
   var ITEM = 50;
@@ -1814,23 +1785,16 @@
 
   /* ---------- 읽은 구절 수와 도장 등급 ---------- */
   function getVerses(){
-    var v = localStorage.getItem(PK("verses:total"));
-    if(v === null){
-      var c = 0, d = new Date(startD);
-      while(d <= today){ if(getStamp(fmt(d))) c++; d = addDays(d,1); }
-      try{ localStorage.setItem(PK("verses:total"), String(c)); }catch(e){}
-      return c;
-    }
-    return parseInt(v, 10) || 0;
+    var ds = fmt(today), c = 0, pre = PK("done:");
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf(pre) === 0 && localStorage.getItem(k) === ds) c++;
+      }
+    }catch(e){}
+    return c;
   }
   var lastStageUp = null;
-  function addVerses(n){
-    if(n <= 0) return;
-    var before = stageOf(getVerses());
-    try{ localStorage.setItem(PK("verses:total"), String(getVerses() + n)); }catch(e){}
-    var after = stageOf(getVerses());
-    if(after !== before) lastStageUp = after;
-  }
   function stageName(k){ return k === "fr" ? "열매" : k === "tr" ? "나무" : k === "sp" ? "새싹" : "씨앗"; }
   var backTimer = null;
   function cancelReturn(){
@@ -1889,8 +1853,8 @@
     var g = gradeInfo(), v = getVerses();
     var el = document.getElementById("gradeLine");
     if(!el) return;
-    var tail = v === 0 ? "첫 절을 마치면 씨앗" : (g.next > 0 ? g.next + "절 더 읽으면 " + nextName() : "가장 자란 단계예요");
-    el.innerHTML = g.icon + " <b class=\"" + g.cls + "\">" + g.name + "</b> " + v + "절 · " + tail;
+    var tail = v === 0 ? "첫 절을 마치면 씨앗" : (g.next > 0 ? g.next + "절 더 쓰면 " + nextName() : "오늘 가장 자란 단계예요");
+    el.innerHTML = g.icon + " <b class=\"" + g.cls + "\">" + g.name + "</b> 오늘 " + v + "절 · " + tail;
     renderGradeLegend();
   }
 
@@ -2385,7 +2349,6 @@
     try{
       localStorage.setItem("pref:onboarded", "1");
       localStorage.setItem("pref:goals", OB.goals.join(","));
-      localStorage.setItem("pref:dailyVerses", String(OB.verses));
       if(!localStorage.getItem("pref:mode")) localStorage.setItem("pref:mode", "free");
     }catch(e){}
   }
@@ -2394,7 +2357,7 @@
     var next = document.getElementById("obNext");
     var back = document.getElementById("obBack");
     var fill = document.getElementById("obBarFill");
-    fill.style.width = Math.round(((OB.step + 1) / 3) * 100) + "%";
+    fill.style.width = Math.round(((OB.step + 1) / 2) * 100) + "%";
     back.classList.toggle("on", OB.step > 0);
     var html = "";
 
@@ -2413,17 +2376,6 @@
            + '<p class="ob-sub">습관은 때를 정하는 데서 시작해요. 여러 개 골라도 됩니다.</p>'
            + '<div class="noti-row" id="notiRowOb"></div>';
       setTimeout(renderNoti, 0);
-      next.textContent = "계속";
-    } else {
-      html = '<h2 class="ob-title">하루에 <em>몇 절</em>을 쓸까요?</h2>'
-           + '<p class="ob-sub">고른 단계가 첫 화면의 필사 구간이 됩니다. 나중에 언제든 바꿀 수 있어요.</p>';
-      var vs = [[1,"씨앗 · 1절","3분"], [3,"새싹 · 3절","5분"], [7,"나무 · 7절","10분"], [15,"열매 · 15절","20분"]];
-      var ic = ["🌰","🌱","🌳","🍎"];
-      for(var j=0;j<vs.length;j++){
-        html += '<button class="ob-opt' + (OB.verses === vs[j][0] ? " on" : "") + '" data-verses="' + vs[j][0] + '">'
-              + '<span class="ic">' + ic[j] + '</span><span class="tx">' + vs[j][1]
-              + '<small>' + vs[j][2] + '</small></span><span class="ck"></span></button>';
-      }
       next.textContent = "필사하러 가기";
     }
 
@@ -2437,9 +2389,6 @@
         obRender();
       });
     });
-    body.querySelectorAll("[data-verses]").forEach(function(b){
-      b.addEventListener("click", function(){ OB.verses = parseInt(b.dataset.verses, 10); obRender(); });
-    });
   }
   function openOnboarding(){
     OB.step = 0; OB.goals = []; OB.verses = 1;
@@ -2449,9 +2398,8 @@
   (function wireOb(){
     document.getElementById("obNext").addEventListener("click", function(){
       if(OB.step === 0 && OB.goals.length === 0) return;
-      if(OB.step === 2){
-        var arr = verses(sel);
-        sel = {b:sel.b, c:sel.c, v1:sel.v1, v2:Math.max(sel.v1, Math.min(arr.length, sel.v1 + OB.verses - 1))};
+      if(OB.step === 1){
+        sel = {b:sel.b, c:sel.c, v1:sel.v1, v2:sel.v1};
         setSel(fmt(today), sel);
         obSave();
         document.getElementById("onboard").classList.remove("on");
@@ -2489,6 +2437,7 @@
   if(sel.v2 > arr0.length) sel.v2 = arr0.length;
   if(sel.v1 > arr0.length) sel.v1 = 1;
   if(sel.v1 < 1) sel.v1 = 1;
+  sel.v2 = sel.v1;
 
   renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); renderCal(); renderGive();
   syncSwitches(); applyDev(); applyTheme(); updateBackupInfo(); renderMode(); renderNoti(); applyTexts(); fillTextInputs(); checkChallengeEnd();
