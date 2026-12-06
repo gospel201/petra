@@ -321,6 +321,17 @@
   }
   #stampFx .seal .t{font-family:Hahmlet,serif;font-size:30px;font-weight:600;color:#2f5d8c;letter-spacing:.12em;line-height:1}
   #stampFx .seal .g{font-size:11.5px;color:#4a7ab5;letter-spacing:.06em}
+  #stampFx .seal .em{display:none;width:40px;height:40px;margin:0 auto 2px;color:#2f5d8c}
+  #stampFx .seal .em svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;
+    stroke-linecap:round;stroke-linejoin:round}
+  #stampFx .seal.lvl{width:176px;height:176px;padding:14px;
+    background:radial-gradient(circle at 36% 28%, #ffffff 0%, #eaf4fb 42%, #c6e0f4 100%);
+    box-shadow:0 0 0 6px rgba(190,215,240,.42), 0 20px 50px -18px rgba(35,70,110,.6),
+      0 0 76px -8px rgba(160,205,245,1)}
+  #stampFx .seal.lvl .em{display:block}
+  #stampFx .seal.lvl .t{font-size:15px;letter-spacing:.3em;color:#4a7ab5;font-weight:600}
+  #stampFx .seal.lvl .g{font-family:Hahmlet,serif;font-size:25px;font-weight:600;color:#2f5d8c;
+    letter-spacing:.1em;margin-top:3px}
   #stampFx .ink{position:absolute;width:152px;height:152px;border-radius:50%;border:2px solid rgba(90,140,190,.5);opacity:0}
   #stampFx.on .ink{animation:inkOut .8s ease-out .18s forwards}
   @keyframes inkOut{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.65);opacity:0}}
@@ -1034,6 +1045,7 @@
 <div id="stampFx">
   <div class="ink"></div>
   <div class="seal">
+    <div class="em" id="sealEm"></div>
     <div class="t">인증</div>
     <div class="g" id="sealGrade">씨앗</div>
   </div>
@@ -1148,7 +1160,7 @@
   }
   function goCalendar(){ goTab("pageCal"); }
   document.querySelectorAll(".tabbar button").forEach(function(btn){
-    btn.addEventListener("click", function(){ goTab(btn.dataset.page); });
+    btn.addEventListener("click", function(){ cancelReturn(); goTab(btn.dataset.page); });
   });
 
   /* ---------- 읽기 ---------- */
@@ -1564,12 +1576,20 @@
       goCalendar();
       setTimeout(function(){ renderCal(true); }, 60);
       playStampSound();
-      setTimeout(celebrate, 780);
+      showStampFx();
+      setTimeout(function(){ refreshButton(); renderReader(); updateGrade(); }, 160);
       if(afterStage !== beforeStage){
         lastStageUp = null;
-        setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(afterStage), 3200); }, 1500);
+        setTimeout(function(){ showStampFx({stage: afterStage}); }, 980);
+        setTimeout(function(){
+          celebrate(stageName(afterStage) + " 단계", "읽은 구절 " + getVerses() + "절, 경계를 넘었어요");
+        }, 1080);
+        setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(afterStage) + " 단계", 3200); }, 2100);
+        returnToWrite(4400);
+      } else {
+        setTimeout(celebrate, 780);
+        returnToWrite(2600);
       }
-      setTimeout(function(){ refreshButton(); renderReader(); updateGrade(); }, 160);
     } else toast("저장 공간이 부족해요");
   }
   document.getElementById("doneBtn").addEventListener("click", toggleToday);
@@ -1733,13 +1753,29 @@
     if(after !== before) lastStageUp = after;
   }
   function stageName(k){ return k === "fr" ? "열매" : k === "tr" ? "나무" : k === "sp" ? "새싹" : "씨앗"; }
+  var backTimer = null;
+  function cancelReturn(){
+    if(backTimer){ clearTimeout(backTimer); backTimer = null; }
+  }
+  function returnToWrite(delay){
+    cancelReturn();
+    backTimer = setTimeout(function(){
+      backTimer = null;
+      goTab("pageWrite");
+      nextReading();
+    }, delay);
+  }
   function showStageUp(stage){
     lastStageUp = null;
     goCalendar();
     setTimeout(function(){ renderCal(true); }, 60);
+    playStampSound();
+    setTimeout(function(){ showStampFx({stage: stage}); }, 340);
     setTimeout(function(){
       celebrate(stageName(stage) + " 단계", "읽은 구절 " + getVerses() + "절, 경계를 넘었어요");
-    }, 700);
+    }, 620);
+    setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(stage) + " 단계", 3200); }, 1500);
+    returnToWrite(4000);
   }
   function gradeInfo(){
     var v = getVerses();
@@ -1812,14 +1848,31 @@
       }
     }catch(e){}
   }
-  function showStampFx(){
+  var fxTimer = null;
+  function showStampFx(opt){
     var fx = document.getElementById("stampFx");
     if(!fx) return;
-    document.getElementById("sealGrade").textContent = gradeInfo().name;
+    opt = opt || {};
+    var seal = fx.querySelector(".seal");
+    if(!seal) return;
+    var em = document.getElementById("sealEm");
+    var tEl = seal.querySelector(".t"), gEl = document.getElementById("sealGrade");
+    var lvl = !!opt.stage;
+    if(lvl){
+      if(tEl) tEl.textContent = "등급 도장";
+      if(gEl) gEl.textContent = stageName(opt.stage);
+      if(em) em.innerHTML = stageEmoji(opt.stage);
+    } else {
+      if(tEl) tEl.textContent = "인증";
+      if(gEl) gEl.textContent = gradeInfo().name;
+      if(em) em.innerHTML = "";
+    }
+    seal.classList.toggle("lvl", lvl);
     fx.classList.remove("on");
     void fx.offsetWidth;
     fx.classList.add("on");
-    setTimeout(function(){ fx.classList.remove("on"); }, 1750);
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(function(){ fx.classList.remove("on"); }, lvl ? 2400 : 1750);
   }
 
   /* ---------- 설정과 백업 ---------- */
