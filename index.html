@@ -301,6 +301,14 @@
   .mic-reason{font-size:11.5px;color:var(--coral);margin:0 2px 6px;min-height:14px}
   .mic-alt{font-size:11.5px;line-height:1.6;color:var(--ink-3);margin:0 2px}
 
+  /* 본문 버전 전환 */
+  .ver-row{display:flex;gap:6px;margin:0 0 11px}
+  .ver-chip{flex:0 0 auto;padding:7px 15px;border-radius:999px;border:1px solid var(--card-line);
+    background:rgba(255,255,255,.55);color:var(--ink-2);font-family:inherit;font-size:12.5px;
+    font-weight:700;letter-spacing:.01em;cursor:pointer;transition:background .18s,color .18s}
+  .ver-chip.on{background:var(--deep);color:#f7fafd;border-color:transparent;
+    box-shadow:0 4px 12px -6px rgba(47,93,140,.55)}
+
   /* 도장 이펙트 */
   #stampFx{position:fixed;inset:0;z-index:55;display:none;place-items:center;pointer-events:none}
   #stampFx.on{display:grid}
@@ -822,6 +830,10 @@
   <!-- 필사 -->
   <section class="page on" id="pageWrite">
     <div class="card">
+      <div class="ver-row">
+        <button class="ver-chip" data-ver="kr">개역한글</button>
+        <button class="ver-chip" data-ver="kjv">KJV</button>
+      </div>
       <div class="card-head">
         <button class="ref-btn" id="openSheet"><span id="refLabel">—</span><span class="arw">▾</span></button>
         <div class="ctrl-wrap">
@@ -854,6 +866,10 @@
   <!-- 달력 -->
   <section class="page" id="pageCal">
     <div class="card">
+      <div class="ver-row">
+        <button class="ver-chip" data-ver="kr">개역한글</button>
+        <button class="ver-chip" data-ver="kjv">KJV</button>
+      </div>
       <div class="cal-head">
         <h2 id="monthTitle">—</h2>
         <span id="monthSub"></span>
@@ -939,7 +955,7 @@
 
     <div class="card">
       <div class="set-title">성경 본문 및 저작권 안내</div>
-      <p class="set-note" style="margin-top:0">저작권 문제로 보호기간이 만료된 <b>개역한글판(1961)</b> 본문을 사용하고 있어요. 개역개정판은 대한성서공회 사용 허가 후 반영될 예정입니다.</p>
+      <p class="set-note" style="margin-top:0">저작권 문제로 보호기간이 만료된 <b>개역한글판(1961)</b> 본문을 사용하고 있어요. 개역개정판은 대한성서공회 사용 허가 후 반영될 예정입니다. 영어 <b>KJV</b>는 퍼블릭 도메인으로 자유롭게 쓸 수 있는 본문이에요.</p>
     </div>
 
     <div class="card">
@@ -1079,7 +1095,11 @@
 <script src="native-notifications.js"></script>
 <script>
 (function(){
-  var BIBLE = window.BIBLE_KR;
+  var VER = "kr";
+  try{ if(localStorage.getItem("pref:ver") === "kjv") VER = "kjv"; }catch(e){}
+  var BIBLE = (VER === "kjv" && window.BIBLE_KJV) ? window.BIBLE_KJV : window.BIBLE_KR;
+  /* 진행 기록은 버전별로 따로 쌓입니다 */
+  function PK(k){ return VER === "kjv" ? "kjv:" + k : k; }
   var START = "2026-12-05";
   var FINE = 1000;
   var WD = ["일","월","화","수","목","금","토"];
@@ -1104,19 +1124,19 @@
     toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, ms || 2400);
   }
 
-  function getStamp(ds){ return localStorage.getItem("stamp:"+ds) === "1"; }
-  function setStamp(ds,v){ try{ if(v) localStorage.setItem("stamp:"+ds,"1"); else localStorage.removeItem("stamp:"+ds); return true; }catch(e){ return false; } }
-  function getWrite(ds){ return localStorage.getItem("written:"+ds) || ""; }
-  function setWrite(ds,t){ try{ if(t) localStorage.setItem("written:"+ds,t); else localStorage.removeItem("written:"+ds); return true; }catch(e){ return false; } }
-  function getPhoto(ds){ return localStorage.getItem("photo:"+ds) || ""; }
-  function setPhoto(ds,v){ try{ if(v) localStorage.setItem("photo:"+ds,v); else localStorage.removeItem("photo:"+ds); return true; }catch(e){ return false; } }
+  function getStamp(ds){ return localStorage.getItem(PK("stamp:"+ds)) === "1"; }
+  function setStamp(ds,v){ try{ if(v) localStorage.setItem(PK("stamp:"+ds),"1"); else localStorage.removeItem(PK("stamp:"+ds)); return true; }catch(e){ return false; } }
+  function getWrite(ds){ return localStorage.getItem(PK("written:"+ds)) || ""; }
+  function setWrite(ds,t){ try{ if(t) localStorage.setItem(PK("written:"+ds),t); else localStorage.removeItem(PK("written:"+ds)); return true; }catch(e){ return false; } }
+  function getPhoto(ds){ return localStorage.getItem(PK("photo:"+ds)) || ""; }
+  function setPhoto(ds,v){ try{ if(v) localStorage.setItem(PK("photo:"+ds),v); else localStorage.removeItem(PK("photo:"+ds)); return true; }catch(e){ return false; } }
 
   function getSel(ds){
     try{
-      var raw = localStorage.getItem("sel:"+ds);
+      var raw = localStorage.getItem(PK("sel:"+ds));
       if(raw){ var o = JSON.parse(raw); if(o && BIBLE.b[o.b] && BIBLE.b[o.b][o.c-1]) return o; }
     }catch(e){}
-    var src = localStorage.getItem("src:"+ds) || "";
+    var src = localStorage.getItem(PK("src:"+ds)) || "";
     var m = src.match(/([가-힣]{1,7})\s*(\d{1,3})\s*[:：]\s*(\d{1,3})(?:\s*[-~–]\s*(\d{1,3}))?/);
     if(m){
       var bi = BIBLE.n.indexOf(m[1]);
@@ -1134,8 +1154,8 @@
     return null;
   }
   function setSel(ds, sel){
-    try{ localStorage.setItem("sel:"+ds, JSON.stringify(sel)); }catch(e){}
-    try{ localStorage.setItem("src:"+ds, refLabel(sel)); }catch(e){}
+    try{ localStorage.setItem(PK("sel:"+ds), JSON.stringify(sel)); }catch(e){}
+    try{ localStorage.setItem(PK("src:"+ds), refLabel(sel)); }catch(e){}
   }
   function verses(s){ return BIBLE.b[s.b][s.c-1] || []; }
   function refLabel(s){
@@ -1162,6 +1182,64 @@
   document.querySelectorAll(".tabbar button").forEach(function(btn){
     btn.addEventListener("click", function(){ cancelReturn(); goTab(btn.dataset.page); });
   });
+
+  /* ---------- 본문 버전 (개역한글 · KJV) ---------- */
+  var kjvQueue = null;
+  function loadKJV(cb){
+    if(window.BIBLE_KJV) return cb();
+    if(kjvQueue){ kjvQueue.push(cb); return; }
+    kjvQueue = [cb];
+    var s = document.createElement("script");
+    s.src = "data-kjv.js";
+    s.onload = function(){
+      var q = kjvQueue; kjvQueue = null;
+      for(var i=0;i<q.length;i++){ try{ q[i](); }catch(e){} }
+    };
+    s.onerror = function(){
+      kjvQueue = null;
+      toast("KJV 본문을 불러오지 못했어요. 연결을 확인해 주세요.", 3000);
+      syncVerChips();
+    };
+    document.head.appendChild(s);
+  }
+  function syncVerChips(){
+    document.querySelectorAll("[data-ver]").forEach(function(b){
+      b.classList.toggle("on", b.dataset.ver === VER);
+    });
+  }
+  function clampSel(s){
+    if(!s || !BIBLE.b[s.b] || !BIBLE.b[s.b][s.c-1]) return DEF;
+    var len = BIBLE.b[s.b][s.c-1].length;
+    if(!len) return DEF;
+    var o = {b:s.b, c:s.c, v1:Math.min(s.v1, len), v2:Math.min(s.v2, len)};
+    if(o.v1 < 1) o.v1 = 1;
+    if(o.v2 < o.v1) o.v2 = o.v1;
+    return o;
+  }
+  function applyVersion(v){
+    VER = v;
+    try{ localStorage.setItem("pref:ver", v); }catch(e){}
+    BIBLE = (v === "kjv" && window.BIBLE_KJV) ? window.BIBLE_KJV : window.BIBLE_KR;
+    syncVerChips();
+    sel = clampSel(getSel(fmt(today)) || sel || DEF);
+    renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); updateGrade();
+    renderCal(); renderBibleStats();
+    toast(v === "kjv" ? "KJV로 바꿨어요 · 진행도 따로 쌓여요" : "개역한글로 바꿨어요", 2200);
+  }
+  function switchVersion(v){
+    if(v === VER) return;
+    try{ setWrite(fmt(today), (editorText() || "").trim()); }catch(e){}
+    if(v === "kjv" && !window.BIBLE_KJV){
+      toast("KJV 본문을 불러오는 중이에요", 1800);
+      loadKJV(function(){ applyVersion("kjv"); });
+      return;
+    }
+    applyVersion(v);
+  }
+  document.querySelectorAll("[data-ver]").forEach(function(b){
+    b.addEventListener("click", function(){ switchVersion(b.dataset.ver); });
+  });
+  syncVerChips();
 
   /* ---------- 읽기 ---------- */
   function renderHeader(){
@@ -1196,7 +1274,7 @@
       row.dataset.v = n;
       if(n >= sel.v1 && n <= sel.v2) row.classList.add(n===sel.v1 || n===sel.v2 ? "edge" : "in");
       var wasDone = false;
-      try{ wasDone = !!localStorage.getItem("done:"+sel.b+":"+sel.c+":"+n); }catch(e){}
+      try{ wasDone = !!localStorage.getItem(PK("done:"+sel.b+":"+sel.c+":"+n)); }catch(e){}
       if(wasDone) row.classList.add("done");
       var vn = document.createElement("div");
       vn.className = "vn";
@@ -1354,7 +1432,7 @@
         if(getStamp(ds)){
           cell.classList.add("stamped");
           var st = "";
-          try{ st = localStorage.getItem("stage:" + ds) || ""; }catch(e){}
+          try{ st = localStorage.getItem(PK("stage:" + ds)) || ""; }catch(e){}
           if(!st) st = stageOf(getVerses());
           cell.classList.add("st-" + st);
           var ch = document.createElement("span"); ch.className = "chk";
@@ -1404,11 +1482,12 @@
     var doneByBook = new Array(BIBLE.b.length);
     for(var i=0;i<BIBLE.b.length;i++) doneByBook[i] = 0;
     try{
+      var pre = VER === "kjv" ? "kjv:done:" : "done:";
       for(var k=0;k<localStorage.length;k++){
         var key = localStorage.key(k);
-        if(key && key.indexOf("done:") === 0){
-          var p = key.split(":");
-          var bi = parseInt(p[1], 10);
+        if(key && key.indexOf(pre) === 0){
+          var p = key.slice(pre.length).split(":");
+          var bi = parseInt(p[0], 10);
           if(!isNaN(bi) && bi >= 0 && bi < doneByBook.length) doneByBook[bi]++;
         }
       }
@@ -1558,7 +1637,7 @@
       return;
     }
     if(getStamp(ds)){
-      for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem("done:"+sel.b+":"+sel.c+":"+k, ds); }catch(e){} }
+      for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
       addVerses(sel.v2 - sel.v1 + 1);
       var up = lastStageUp;
       nextReading();
@@ -1568,11 +1647,11 @@
     }
     setWrite(ds, editorText().trim());
     if(setStamp(ds,true)){
-      for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem("done:"+sel.b+":"+sel.c+":"+k, ds); }catch(e){} }
+      for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
       var beforeStage = stageOf(getVerses());
       addVerses(sel.v2 - sel.v1 + 1);
       var afterStage = stageOf(getVerses());
-      try{ localStorage.setItem("stage:" + ds, afterStage); }catch(e){}
+      try{ localStorage.setItem(PK("stage:" + ds), afterStage); }catch(e){}
       goCalendar();
       setTimeout(function(){ renderCal(true); }, 60);
       playStampSound();
@@ -1735,11 +1814,11 @@
 
   /* ---------- 읽은 구절 수와 도장 등급 ---------- */
   function getVerses(){
-    var v = localStorage.getItem("verses:total");
+    var v = localStorage.getItem(PK("verses:total"));
     if(v === null){
       var c = 0, d = new Date(startD);
       while(d <= today){ if(getStamp(fmt(d))) c++; d = addDays(d,1); }
-      try{ localStorage.setItem("verses:total", String(c)); }catch(e){}
+      try{ localStorage.setItem(PK("verses:total"), String(c)); }catch(e){}
       return c;
     }
     return parseInt(v, 10) || 0;
@@ -1748,7 +1827,7 @@
   function addVerses(n){
     if(n <= 0) return;
     var before = stageOf(getVerses());
-    try{ localStorage.setItem("verses:total", String(getVerses() + n)); }catch(e){}
+    try{ localStorage.setItem(PK("verses:total"), String(getVerses() + n)); }catch(e){}
     var after = stageOf(getVerses());
     if(after !== before) lastStageUp = after;
   }
@@ -1757,12 +1836,12 @@
   function cancelReturn(){
     if(backTimer){ clearTimeout(backTimer); backTimer = null; }
   }
-  function returnToWrite(delay){
+  function returnToWrite(delay, advance){
     cancelReturn();
     backTimer = setTimeout(function(){
       backTimer = null;
       goTab("pageWrite");
-      nextReading();
+      if(advance !== false) nextReading();
     }, delay);
   }
   function showStageUp(stage){
@@ -1775,7 +1854,7 @@
       celebrate(stageName(stage) + " 단계", "읽은 구절 " + getVerses() + "절, 경계를 넘었어요");
     }, 620);
     setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(stage) + " 단계", 3200); }, 1500);
-    returnToWrite(4000);
+    returnToWrite(4000, false);
   }
   function gradeInfo(){
     var v = getVerses();
@@ -1876,7 +1955,7 @@
   }
 
   /* ---------- 설정과 백업 ---------- */
-  var KEEP = /^(stamp:|written:|photo:|done:|sel:|src:|verses:|reads|fs$|pref:|stage:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
+  var KEEP = /^((kjv:)?(stamp:|written:|photo:|done:|sel:|src:|verses:|stage:)|reads|fs$|pref:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
   function splashOn(){ return localStorage.getItem("pref:splash") !== "0"; }
   function syncSwitches(){
     var s1 = document.getElementById("soundSwitch"), s2 = document.getElementById("splashSwitch"), s3 = document.getElementById("fxSwitch");
@@ -2397,6 +2476,8 @@
   document.getElementById("splashDate").textContent =
     (today.getMonth()+1) + "월 " + today.getDate() + "일 " + WD[today.getDay()] + "요일";
 
+  function boot(){
+  if(VER === "kjv" && window.BIBLE_KJV) BIBLE = window.BIBLE_KJV;
   if(!BIBLE || !BIBLE.b || !BIBLE.b.length){
     toast("성경 본문을 불러오지 못했어요", 4000);
     document.getElementById("splash").classList.add("off");
@@ -2412,6 +2493,8 @@
   renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); renderCal(); renderGive();
   syncSwitches(); applyDev(); applyTheme(); updateBackupInfo(); renderMode(); renderNoti(); applyTexts(); fillTextInputs(); checkChallengeEnd();
   if(localStorage.getItem("pref:onboarded") === null || devOnboard()){ openOnboarding(); }
+  }
+  if(VER === "kjv" && !window.BIBLE_KJV){ loadKJV(boot); } else { boot(); }
 
   setTimeout(function(){ document.getElementById("splash").classList.add("off"); }, 1100);
   if(!splashOn()) document.getElementById("splash").classList.add("off");
