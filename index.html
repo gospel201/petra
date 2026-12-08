@@ -253,7 +253,7 @@
     display:grid;grid-template-columns:repeat(3,1fr);align-items:center;
     padding:0 8px;
     border-radius:999px;
-    background:linear-gradient(180deg, rgba(26,50,86,.84) 0%, rgba(18,38,68,.88) 54%, rgba(13,29,53,.90) 100%);
+    background:linear-gradient(180deg, rgba(19,40,76,.90) 0%, rgba(13,30,58,.92) 52%, rgba(9,23,46,.94) 100%);
     border:1px solid rgba(165,210,255,.35);
     backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
     box-shadow:0 18px 38px -16px rgba(6,20,40,.60),
@@ -268,8 +268,8 @@
   .tabbar::before{
     content:"";position:absolute;inset:-13px;z-index:0;pointer-events:none;
     border-radius:999px;
-    background:radial-gradient(58% 120% at 50% 50%, rgba(168,210,255,.30) 0%, rgba(122,176,255,.14) 46%, rgba(110,165,255,0) 78%);
-    filter:blur(9px);
+    background:radial-gradient(58% 118% at 50% 50%, rgba(146,198,255,.24) 0%, rgba(112,168,255,.10) 48%, rgba(105,160,255,0) 78%);
+    filter:blur(10px);
     animation:tabGlow 7s ease-in-out infinite;
   }
   @keyframes tabGlow{0%,100%{opacity:.60;transform:scaleX(.97)}50%{opacity:.95;transform:scaleX(1.02)}}
@@ -282,7 +282,7 @@
     position:relative;z-index:1;height:42px;margin:0 2px;padding:0;
     display:grid;place-items:center;
     background:none;border:none;border-radius:999px;cursor:pointer;
-    color:rgba(215,232,255,.68);
+    color:rgba(214,232,255,.74);
     transition:color .18s ease;
   }
   .tabbar button svg{
@@ -669,7 +669,7 @@
     color:#ffffff !important; border-color:transparent !important;
   }
   .tabbar{
-    background:linear-gradient(180deg, rgba(26,50,86,.84) 0%, rgba(18,38,68,.88) 54%, rgba(13,29,53,.90) 100%) !important;
+    background:linear-gradient(180deg, rgba(19,40,76,.90) 0%, rgba(13,30,58,.92) 52%, rgba(9,23,46,.94) 100%) !important;
     border:1px solid rgba(165,210,255,.35) !important;
     backdrop-filter:blur(22px) saturate(165%) !important;
     -webkit-backdrop-filter:blur(22px) saturate(165%) !important;
@@ -680,7 +680,7 @@
       inset 0 1px 0 rgba(214,235,255,.26),
       inset 0 -10px 18px -12px rgba(120,175,255,.42) !important;
   }
-  .tabbar button{color:rgba(215,232,255,.68)}
+  .tabbar button{color:rgba(214,232,255,.74)}
   .tabbar button.on{color:#102a49}
   #write{background-image:none !important; font-size:var(--vsize,17px); line-height:1.8; min-height:150px}
   .cell.stamped{
