@@ -1725,6 +1725,7 @@
       try{ localStorage.setItem(PK("stage:" + ds), afterStage); }catch(e){}
       if(isSup){
         var st = summary().streak;
+        if(wt){ clearTimeout(wt); wt = null; }
         supDate = null; supPick = null;
         sel = clampSel(getSel(fmt(today)) || sel || DEF);
         updateSupNote();
@@ -1738,7 +1739,7 @@
         playStampSound();
         setTimeout(function(){ showStampFx({sup: true, date: ds}); }, 320);
         setTimeout(function(){ toast("늦었지만 다시 이어냈어요! 연속 " + st + "일째", 4600); }, 900);
-        setTimeout(function(){ refreshButton(); renderReader(); updateGrade(); }, 160);
+        setTimeout(function(){ refreshButton(); renderReader(); renderWrite(); }, 160);
         return;
       }
       goCalendar();
@@ -1803,6 +1804,7 @@
     if(!supDate) return;
     var ds = supDate;
     try{ setWrite(ds, editorText().trim()); }catch(e){}
+    if(wt){ clearTimeout(wt); wt = null; }
     supDate = null; supPick = null;
     updateSupNote();
     sel = clampSel(getSel(fmt(today)) || sel || DEF);
@@ -2525,7 +2527,7 @@
       el.addEventListener("click", function(e){
         if(editingOn()){ e.preventDefault(); el.focus(); }
       }, true);
-      el.addEventListener("blur", function(){ storeTxt(el.dataset.txt, el.textContent); });
+      el.addEventListener("blur", function(){ if(editingOn()) storeTxt(el.dataset.txt, el.textContent); });
       el.addEventListener("keydown", function(e){
         if(e.key === "Enter"){ e.preventDefault(); el.blur(); }
       });
