@@ -817,6 +817,38 @@
   @media (min-width: 860px){
     #pageSet .ad-slot{grid-column:1 / -1;margin-top:0}
   }
+
+  /* ===== 놓친 날 보충 필사 ===== */
+  .sup-note{
+    display:none;align-items:center;gap:8px;margin:0 0 9px;padding:9px 11px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(226,243,255,.95), rgba(196,226,248,.9));
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 4px 12px -9px rgba(70,130,185,.55);
+    font-size:12px;line-height:1.35;color:#2f6187;
+  }
+  .sup-note.on{display:flex}
+  .sup-note b{font-weight:700;color:#1f4a68}
+  .sup-note button{
+    margin-left:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.85);
+    color:#2f6187;font-family:inherit;font-size:11.5px;font-weight:600;
+    padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  }
+  .sup-note button:active{transform:scale(.96)}
+  /* 보충 도장 — 은은한 하늘색 (제때 찍은 짙은 남색 도장과 구분) */
+  .cell.stamped.supp{
+    background:linear-gradient(150deg, rgba(228,244,255,.96) 0%, rgba(194,225,249,.92) 52%, rgba(171,208,240,.94) 100%) !important;
+    color:#4a83af !important;
+    box-shadow:inset 0 1px 2px rgba(255,255,255,1), inset 0 0 0 1px rgba(255,255,255,.92),
+      0 3px 9px -6px rgba(90,150,205,.5) !important;
+    opacity:.94;
+  }
+  .cell.stamped.supp .chk{color:#4a83af !important;opacity:.8}
+  .cell.stamped.supp .chk svg{stroke-width:1.5}
+  .cell.stamped.supp::before{
+    content:"";position:absolute;inset:1.5px;border-radius:50%;
+    border:1px dashed rgba(120,172,212,.55);pointer-events:none;
+  }
+  .cell.stamped.supp.landed::before{animation:none;border-style:dashed}
 </style>
 </head>
 <body>
@@ -832,6 +864,10 @@
   <!-- 필사 -->
   <section class="page on" id="pageWrite">
     <div class="card">
+      <div class="sup-note" id="supNote">
+        <span id="supNoteText"></span>
+        <button id="supExit">그만두기</button>
+      </div>
       <div class="card-head">
         <button class="ref-btn" id="openSheet"><span id="refLabel">—</span><span class="arw">▾</span></button>
         <div class="ver-row">
@@ -1073,6 +1109,18 @@
   </div>
 </div>
 
+<div class="sheet-bg" id="supSheet">
+  <div class="sheet">
+    <div class="sheet-head"><b>놓친 날 보충 필사</b><button id="supClose">×</button></div>
+    <p class="mic-lede" id="supLede">놓친 말씀을 지금 채울까요?</p>
+    <p class="note">그날의 말씀을 한 절이라도 마저 옮겨 적으면 보충 도장이 찍혀요. 연속 기록도 이어집니다.</p>
+    <div class="sheet-actions">
+      <button id="supCancel">닫기</button>
+      <button class="primary" id="supGo">지금 필사하기</button>
+    </div>
+  </div>
+</div>
+
 <div id="stampFx">
   <div class="ink"></div>
   <div class="seal">
@@ -1144,6 +1192,9 @@
 
   function getStamp(ds){ return localStorage.getItem(PK("stamp:"+ds)) === "1"; }
   function setStamp(ds,v){ try{ if(v) localStorage.setItem(PK("stamp:"+ds),"1"); else localStorage.removeItem(PK("stamp:"+ds)); scheduleSync(); return true; }catch(e){ return false; } }
+  /* 보충 도장: 놓친 날을 나중에 채운 날 표시 */
+  function getSup(ds){ try{ return localStorage.getItem(PK("sup:"+ds)) === "1"; }catch(e){ return false; } }
+  function setSup(ds,v){ try{ if(v) localStorage.setItem(PK("sup:"+ds),"1"); else localStorage.removeItem(PK("sup:"+ds)); scheduleSync(); }catch(e){} }
   function getWrite(ds){ return localStorage.getItem(PK("written:"+ds)) || ""; }
   function setWrite(ds,t){ try{ if(t) localStorage.setItem(PK("written:"+ds),t); else localStorage.removeItem(PK("written:"+ds)); scheduleSync(); return true; }catch(e){ return false; } }
   function getPhoto(ds){ return localStorage.getItem(PK("photo:"+ds)) || ""; }
@@ -1188,6 +1239,11 @@
   }
 
   var sel = null;
+
+  /* 놓친 날 보충 필사 상태 (null이면 오늘 필사) */
+  var supDate = null, supPick = null;
+  function writeDs(){ return supDate || fmt(today); }
+  function mdLabel(ds){ var p = String(ds || "").split("-"); return p.length === 3 ? ((+p[1]) + "월 " + (+p[2]) + "일") : ds; }
 
   /* ---------- 탭 ---------- */
   function goTab(id){
@@ -1239,14 +1295,14 @@
     scheduleSync();
     BIBLE = (v === "kjv" && window.BIBLE_KJV) ? window.BIBLE_KJV : window.BIBLE_KR;
     syncVerChips();
-    sel = clampSel(getSel(fmt(today)) || sel || DEF);
+    sel = clampSel(getSel(writeDs()) || sel || DEF);
     renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); updateGrade();
     renderCal(); renderBibleStats();
     toast(v === "kjv" ? "KJV로 바꿨어요 · 진행도 따로 쌓여요" : "개역한글로 바꿨어요", 2200);
   }
   function switchVersion(v){
     if(v === VER) return;
-    try{ setWrite(fmt(today), (editorText() || "").trim()); }catch(e){}
+    try{ setWrite(writeDs(), (editorText() || "").trim()); }catch(e){}
     if(v === "kjv" && !window.BIBLE_KJV){
       toast("KJV 본문을 불러오는 중이에요", 1800);
       loadKJV(function(){ applyVersion("kjv"); });
@@ -1297,8 +1353,8 @@
         row.addEventListener("click", function(){
           if(n === sel.v1 && sel.v2 === sel.v1) return;
           sel.v1 = n; sel.v2 = n;
-          setSel(fmt(today), sel);
-          setWrite(fmt(today), "");
+          setSel(writeDs(), sel);
+          setWrite(writeDs(), "");
           editor.textContent = "";
           renderReader(); renderHeader(); repaint(false); updateProgress(); scrollToStart();
         });
@@ -1396,7 +1452,7 @@
     document.getElementById("writeRef").innerHTML = "따라 쓰기 · <b>" + refLabel(sel) + "</b>";
   }
   function renderWrite(){
-    editor.textContent = getWrite(fmt(today));
+    editor.textContent = getWrite(writeDs());
     repaint(false);
     updateProgress();
     updateGrade();
@@ -1430,6 +1486,7 @@
       var date = new Date(y, mo, d), ds = fmt(date);
       var cell = document.createElement("div");
       cell.className = "cell";
+      cell.dataset.ds = ds;
       var isToday = date.getTime() === today.getTime();
       if(date < startD || date > today){
         cell.classList.add("future"); cell.textContent = d;
@@ -1437,6 +1494,7 @@
         if(isToday) cell.classList.add("today");
         if(getStamp(ds)){
           cell.classList.add("stamped");
+          if(getSup(ds)) cell.classList.add("supp");
           var st = "";
           try{ st = localStorage.getItem(PK("stage:" + ds)) || ""; }catch(e){}
           if(!st) st = "sd";
@@ -1452,12 +1510,16 @@
         cell.classList.add("tappable");
         (function(ds, isToday){
           cell.addEventListener("click", function(){
-            if(isToday) toggleToday();
-            else {
-              if(getStamp(ds)){ toast("이미 도장을 찍은 날이에요"); }
-              else { setStamp(ds,true); toast("늦은 인증 완료! 벌금이 사라졌어요"); }
-              renderCal(); renderGive(); updateGrade();
+            if(isToday){
+              if(supDate){ exitSupplementary(true); return; }
+              toggleToday();
+              return;
             }
+            if(getStamp(ds)){
+              toast(getSup(ds) ? (mdLabel(ds) + " 보충 도장을 찍은 날이에요") : "이미 도장을 찍은 날이에요");
+              return;
+            }
+            openSupSheet(ds);
           });
         })(ds, isToday);
       }
@@ -1546,10 +1608,11 @@
       renderBibleStats();
     });
   })();
-  function renderGradeLegend(){
+  function renderGradeLegend(v){
     var el = document.getElementById("gradeLegend");
     if(!el) return;
-    var cur = gradeInfo().name, has = getVerses() > 0;
+    var vv = (v === undefined || v === null) ? getVerses() : v;
+    var cur = gradeInfo(vv).name, has = vv > 0;
     var items = [["씨앗","sd","1절~"],["새싹","sp","3절~"],["나무","tr","7절~"],["열매","fr","15절~"]];
     var out = "";
     for(var i=0;i<items.length;i++){
@@ -1601,9 +1664,9 @@
   }
   function refreshButton(){
     var btn = document.getElementById("doneBtn");
-    var done = getStamp(fmt(today));
+    var done = getStamp(writeDs());
     btn.classList.toggle("done", done);
-    btn.textContent = done ? t("moreBtn") : t("doneBtn");
+    btn.textContent = done ? t("moreBtn") : (supDate ? "보충 도장 받기" : t("doneBtn"));
   }
   function nextReading(){
     var arr = verses(sel), total = arr.length, span = sel.v2 - sel.v1 + 1;
@@ -1619,8 +1682,8 @@
       var len = (BIBLE.b[nb][nc-1] || []).length;
       sel = {b: nb, c: nc, v1: 1, v2: Math.max(1, Math.min(len || 1, span))};
     }
-    setSel(fmt(today), sel);
-    setWrite(fmt(today), "");
+    setSel(writeDs(), sel);
+    setWrite(writeDs(), "");
     editor.textContent = "";
     renderHeader(); renderReader(); scrollToStart(); repaint(false); updateProgress(); refreshButton(); updateGrade();
     toast(refLabel(sel) + " 이어서 읽어요", 2200);
@@ -1628,7 +1691,8 @@
   }
   function toggleToday(){
     if(editingOn()) return;
-    var ds = fmt(today);
+    var ds = writeDs();
+    var isSup = !!supDate;
     var g = grade();
     if(!g.typedLen){
       toast("먼저 말씀을 옮겨 적어 주세요");
@@ -1642,10 +1706,11 @@
       setTimeout(function(){ editor.classList.remove("shake"); }, 420);
       return;
     }
+    if(isSup && getStamp(ds)){ exitSupplementary(); return; }
     if(getStamp(ds)){
-      var beforeStage = stageOf(getVerses());
+      var beforeStage = stageOf(versesOn(ds));
       for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
-      var up = stageOf(getVerses());
+      var up = stageOf(versesOn(ds));
       nextReading();
       renderCal();
       if(up !== beforeStage) showStageUp(up);
@@ -1653,10 +1718,29 @@
     }
     setWrite(ds, editorText().trim());
     if(setStamp(ds,true)){
-      var beforeStage2 = stageOf(getVerses());
+      if(isSup) setSup(ds,true);
+      var beforeStage2 = stageOf(versesOn(ds));
       for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
-      var afterStage = stageOf(getVerses());
+      var afterStage = stageOf(versesOn(ds));
       try{ localStorage.setItem(PK("stage:" + ds), afterStage); }catch(e){}
+      if(isSup){
+        var st = summary().streak;
+        supDate = null; supPick = null;
+        sel = clampSel(getSel(fmt(today)) || sel || DEF);
+        updateSupNote();
+        goCalendar();
+        setTimeout(function(){
+          renderCal();
+          var host = document.getElementById("grid");
+          var cEl = host ? host.querySelector('[data-ds="' + ds + '"]') : null;
+          if(cEl){ cEl.classList.remove("landed"); void cEl.offsetWidth; cEl.classList.add("landed"); }
+        }, 60);
+        playStampSound();
+        setTimeout(function(){ showStampFx({sup: true, date: ds}); }, 320);
+        setTimeout(function(){ toast("늦었지만 다시 이어냈어요! 연속 " + st + "일째", 4600); }, 900);
+        setTimeout(function(){ refreshButton(); renderReader(); updateGrade(); }, 160);
+        return;
+      }
       goCalendar();
       setTimeout(function(){ renderCal(true); }, 60);
       playStampSound();
@@ -1677,6 +1761,66 @@
     } else toast("저장 공간이 부족해요");
   }
   document.getElementById("doneBtn").addEventListener("click", toggleToday);
+
+  /* ---------- 놓친 날 보충 필사 ---------- */
+  function openSupSheet(ds){
+    supPick = ds;
+    var lede = document.getElementById("supLede");
+    if(lede) lede.textContent = mdLabel(ds) + ", 놓친 말씀을 지금 채울까요?";
+    var s = document.getElementById("supSheet");
+    if(s) s.classList.add("on");
+  }
+  function closeSupSheet(){
+    var s = document.getElementById("supSheet");
+    if(s) s.classList.remove("on");
+  }
+  function updateSupNote(){
+    var el = document.getElementById("supNote");
+    if(!el) return;
+    if(supDate){
+      var txt = document.getElementById("supNoteText");
+      if(txt) txt.innerHTML = "<b>" + mdLabel(supDate) + "</b> 놓친 말씀을 채우는 중이에요";
+      el.classList.add("on");
+    } else el.classList.remove("on");
+  }
+  function startSup(){
+    var ds = supPick;
+    if(!ds) return;
+    closeSupSheet();
+    supPick = null;
+    var prev = writeDs();
+    try{ setWrite(prev, (editorText() || "").trim()); }catch(e){}
+    supDate = ds;
+    sel = clampSel(getSel(ds) || sel || DEF);
+    setSel(ds, sel);
+    renderHeader(); renderReader(); scrollToStart();
+    renderWrite(); refreshButton(); updateProgress(); updateGrade();
+    updateSupNote();
+    goTab("pageWrite");
+    window.scrollTo(0,0);
+  }
+  function exitSupplementary(navigate){
+    if(!supDate) return;
+    var ds = supDate;
+    try{ setWrite(ds, editorText().trim()); }catch(e){}
+    supDate = null; supPick = null;
+    updateSupNote();
+    sel = clampSel(getSel(fmt(today)) || sel || DEF);
+    renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); updateProgress(); updateGrade();
+    if(navigate) goTab("pageWrite");
+    toast("오늘 필사로 돌아왔어요", 2200);
+  }
+  (function wireSup(){
+    var bg = document.getElementById("supSheet");
+    if(bg){
+      bg.addEventListener("click", function(e){ if(e.target === bg) closeSupSheet(); });
+    }
+    var c1 = document.getElementById("supClose"); if(c1) c1.addEventListener("click", closeSupSheet);
+    var c2 = document.getElementById("supCancel"); if(c2) c2.addEventListener("click", closeSupSheet);
+    var g1 = document.getElementById("supGo"); if(g1) g1.addEventListener("click", startSup);
+    var e1 = document.getElementById("supExit"); if(e1) e1.addEventListener("click", function(){ exitSupplementary(false); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeSupSheet(); });
+  })();
 
   /* ---------- 다이얼 ---------- */
   var ITEM = 50;
@@ -1738,7 +1882,7 @@
   document.getElementById("sheetCancel").addEventListener("click", closeSheet);
   document.getElementById("sheetOk").addEventListener("click", function(){
     sel = {b: tmp.b, c: tmp.c, v1: tmp.v, v2: tmp.v};
-    setSel(fmt(today), sel);
+    setSel(writeDs(), sel);
     closeSheet();
     renderHeader(); renderReader(); repaint(false); updateProgress(); scrollToStart();
     toast(refLabel(sel) + " 로 이동했어요");
@@ -1748,7 +1892,7 @@
   var wt = null;
   function saveSoon(){
     clearTimeout(wt);
-    wt = setTimeout(function(){ setWrite(fmt(today), editorText().trim()); }, 400);
+    wt = setTimeout(function(){ setWrite(writeDs(), editorText().trim()); }, 400);
   }
   editor.addEventListener("compositionstart", function(){ composing = true; });
   editor.addEventListener("compositionend", function(){ composing = false; repaint(true); updateProgress(); saveSoon(); ensureCaretVisible(); keepVerseInView(typedVerse()); });
@@ -1806,8 +1950,8 @@
   });
 
   /* ---------- 읽은 구절 수와 도장 등급 ---------- */
-  function getVerses(){
-    var ds = fmt(today), c = 0, pre = PK("done:");
+  function versesOn(ds){
+    var c = 0, pre = PK("done:");
     try{
       for(var i=0;i<localStorage.length;i++){
         var k = localStorage.key(i);
@@ -1816,6 +1960,7 @@
     }catch(e){}
     return c;
   }
+  function getVerses(){ return versesOn(fmt(today)); }
   var lastStageUp = null;
   function stageName(k){ return k === "fr" ? "열매" : k === "tr" ? "나무" : k === "sp" ? "새싹" : "씨앗"; }
   var backTimer = null;
@@ -1842,8 +1987,8 @@
     setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(stage) + " 단계", 3200); }, 1500);
     returnToWrite(4000, false);
   }
-  function gradeInfo(){
-    var v = getVerses();
+  function gradeInfo(v){
+    if(v === undefined || v === null) v = getVerses();
     if(v >= 15) return {name:"열매", cls:"fr", icon:"🍎", next:0};
     if(v >= 7)  return {name:"나무", cls:"tr", icon:"🌳", next:15 - v};
     if(v >= 3)  return {name:"새싹", cls:"sp", icon:"🌱", next:7 - v};
@@ -1865,19 +2010,21 @@
   function stageEmoji(k){
     return STAGE_SVG[k] ? STAGE_SVG[k] : STAGE_SVG.sd;
   }
-  function nextName(){
-    var v = getVerses();
+  function nextNameFor(v){
     if(v < 3) return "새싹";
     if(v < 7) return "나무";
     return "열매";
   }
+  function nextName(){
+    return nextNameFor(getVerses());
+  }
   function updateGrade(){
-    var g = gradeInfo(), v = getVerses();
+    var v = versesOn(writeDs()), g = gradeInfo(v);
     var el = document.getElementById("gradeLine");
     if(!el) return;
-    var tail = v === 0 ? "첫 절을 마치면 씨앗" : (g.next > 0 ? g.next + "절 더 쓰면 " + nextName() : "오늘 가장 자란 단계예요");
-    el.innerHTML = g.icon + " <b class=\"" + g.cls + "\">" + g.name + "</b> 오늘 " + v + "절 · " + tail;
-    renderGradeLegend();
+    var tail = v === 0 ? "첫 절을 마치면 씨앗" : (g.next > 0 ? g.next + "절 더 쓰면 " + nextNameFor(v) : "가장 자란 단계예요");
+    el.innerHTML = g.icon + " <b class=\"" + g.cls + "\">" + g.name + "</b> " + (supDate ? "보충 " : "오늘 ") + v + "절 · " + tail;
+    renderGradeLegend(v);
   }
 
   /* ---------- 도장 소리와 이펙트 ---------- */
@@ -1923,7 +2070,11 @@
     var em = document.getElementById("sealEm");
     var tEl = seal.querySelector(".t"), gEl = document.getElementById("sealGrade");
     var lvl = !!opt.stage;
-    if(lvl){
+    if(opt.sup){
+      if(tEl) tEl.textContent = "보충 도장";
+      if(gEl) gEl.textContent = mdLabel(opt.date);
+      if(em) em.innerHTML = "";
+    } else if(lvl){
       if(tEl) tEl.textContent = "등급 도장";
       if(gEl) gEl.textContent = stageName(opt.stage);
       if(em) em.innerHTML = stageEmoji(opt.stage);
@@ -1941,7 +2092,7 @@
   }
 
   /* ---------- 설정과 백업 ---------- */
-  var KEEP = /^((kjv:)?(stamp:|written:|photo:|done:|sel:|src:|verses:|stage:)|reads|fs$|pref:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
+  var KEEP = /^((kjv:)?(stamp:|sup:|written:|photo:|done:|sel:|src:|verses:|stage:)|reads|fs$|pref:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
   function splashOn(){ return localStorage.getItem("pref:splash") !== "0"; }
   function syncSwitches(){
     var s1 = document.getElementById("soundSwitch"), s2 = document.getElementById("splashSwitch"), s3 = document.getElementById("fxSwitch");
