@@ -1350,7 +1350,11 @@
   }
   function goCalendar(){ goTab("pageCal"); }
   document.querySelectorAll(".tabbar button").forEach(function(btn){
-    btn.addEventListener("click", function(){ cancelReturn(); goTab(btn.dataset.page); });
+    btn.addEventListener("click", function(){
+      cancelReturn();
+      if(memoTimer){ clearTimeout(memoTimer); memoTimer = null; }   /* 묵상 칸이 다른 화면 위에 갑자기 뜨지 않게 */
+      goTab(btn.dataset.page);
+    });
   });
 
   /* ---------- 본문 버전 (개역한글 · KJV) ---------- */
