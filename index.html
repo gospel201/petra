@@ -371,8 +371,26 @@
   .recall-mine,.recall-memo p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.85;color:var(--ink-2)}
   .recall-mine{font-family:Hahmlet,serif}
   .recall-empty{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-3)}
-  .recall-memo{margin-top:12px;padding-top:10px;border-top:1px dashed var(--card-line)}
-  .recall-memo p{font-size:13.5px;color:var(--ink)}
+  .recall-memo{margin-top:0;padding-top:0;border-top:0}
+  .recall-memo p{font-size:14px;color:var(--ink)}
+  .recall-memo p.recall-empty{font-size:12.5px;color:var(--ink-3)}
+  /* 필사 본문 칸은 지금은 감춥니다. 나중에 토글로 붙일 때 body에 mine-in-recall만 더하면 됩니다. */
+  .recall-mine-block{display:none}
+  body.mine-in-recall .recall-mine-block{display:block;margin-top:12px;padding-top:10px;border-top:1px dashed var(--card-line)}
+
+  /* 한 줄 묵상 입력 */
+  .memo-q{font-family:Hahmlet,serif;font-size:16.5px;line-height:1.5;color:var(--ink);
+    margin:8px 2px 10px;letter-spacing:-.01em;word-break:keep-all}
+  .memo-input{display:block;width:100%;min-height:76px;max-height:132px;resize:none;
+    padding:11px 13px;border-radius:13px;border:1px solid var(--card-line);
+    background:rgba(255,255,255,.78);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:14px;line-height:1.75;color:var(--ink);outline:none}
+  .memo-input:focus{border-color:rgba(47,93,140,.42);box-shadow:0 0 0 3px rgba(47,93,140,.08)}
+  .memo-input::placeholder{color:var(--ink-3)}
+  .memo-hint{font-size:11.5px;line-height:1.6;color:var(--ink-3);margin:7px 2px 0}
+  #memoSkip{color:var(--ink);border-color:rgba(47,93,140,.24);background:rgba(255,255,255,.72)}
+  body.kb #memoSheet{align-items:flex-start;padding-top:5vh}
+  body.kb #memoSheet .sheet{border-radius:20px}
 
   .mic-lede{font-size:13px;line-height:1.65;color:var(--ink-2);margin:6px 2px 10px}
   .mic-steps{margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.85;color:var(--ink-2)}
@@ -1215,15 +1233,30 @@
       <div class="recall-ref" id="recallRef">—</div>
       <p class="recall-verse" id="recallVerse"></p>
       <div class="recall-sep"></div>
-      <div class="recall-label">내가 쓴 필사</div>
-      <p class="recall-mine" id="recallMine"></p>
       <div class="recall-memo" id="recallMemoWrap">
-        <div class="recall-label">한 줄 묵상</div>
+        <div class="recall-label">내 묵상</div>
         <p id="recallMemo"></p>
+      </div>
+      <div class="recall-mine-block" id="recallMineBlock">
+        <div class="recall-label">내가 쓴 필사</div>
+        <p class="recall-mine" id="recallMine"></p>
       </div>
     </div>
     <div class="sheet-actions">
       <button id="recallCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="memoSheet">
+  <div class="sheet">
+    <div class="sheet-head"><b id="memoTitle">한 줄 묵상</b><button id="memoClose" aria-label="닫기">×</button></div>
+    <p class="memo-q">이 말씀에서 마음에 남은 한 줄</p>
+    <textarea class="memo-input" id="memoInput" rows="3" maxlength="200" placeholder="한 줄이면 충분해요"></textarea>
+    <p class="memo-hint" id="memoHint">짧아도 괜찮아요. 남길 게 없으면 건너뛰세요.</p>
+    <div class="sheet-actions">
+      <button id="memoSkip">건너뛰기</button>
+      <button class="primary" id="memoSave">저장</button>
     </div>
   </div>
 </div>
@@ -1305,6 +1338,14 @@
   function setSup(ds,v){ try{ if(v) localStorage.setItem(PK("sup:"+ds),"1"); else localStorage.removeItem(PK("sup:"+ds)); scheduleSync(); }catch(e){} }
   function getWrite(ds){ return localStorage.getItem(PK("written:"+ds)) || ""; }
   function setWrite(ds,t){ try{ if(t) localStorage.setItem(PK("written:"+ds),t); else localStorage.removeItem(PK("written:"+ds)); scheduleSync(); return true; }catch(e){ return false; } }
+  /* 한 줄 묵상 — 그날 하나. 여러 절을 써도 날짜 하나에만 남습니다. */
+  function getMemo(ds){ try{ return localStorage.getItem(PK("memo:"+ds)) || ""; }catch(e){ return ""; } }
+  function setMemo(ds,t){
+    try{
+      if(t) localStorage.setItem(PK("memo:"+ds),t); else localStorage.removeItem(PK("memo:"+ds));
+      scheduleSync(); return true;
+    }catch(e){ return false; }
+  }
   function getPhoto(ds){ return localStorage.getItem(PK("photo:"+ds)) || ""; }
   function setPhoto(ds,v){ try{ if(v) localStorage.setItem(PK("photo:"+ds),v); else localStorage.removeItem(PK("photo:"+ds)); return true; }catch(e){ return false; } }
 
@@ -1876,6 +1917,7 @@
         setTimeout(function(){ showStampFx({sup: true, date: ds}); }, 320);
         setTimeout(function(){ toast("늦었지만 다시 이어냈어요! 연속 " + st + "일째", 4600); }, 900);
         setTimeout(function(){ refreshButton(); renderReader(); renderWrite(); }, 160);
+        memoTimer = setTimeout(function(){ memoTimer = null; openMemoSheet(ds, "calendar"); }, 1400);
         return;
       }
       goCalendar();
@@ -1891,10 +1933,10 @@
           celebrate(stageName(afterStage) + " 단계", "오늘 " + getVerses() + "절, 경계를 넘었어요");
         }, 1080);
         setTimeout(function(){ toast("등급이 올라갔어요 · " + stageName(afterStage) + " 단계", 3200); }, 2100);
-        returnToWrite(4400);
+        memoTimer = setTimeout(function(){ memoTimer = null; openMemoSheet(ds, "write"); }, 4000);
       } else {
         setTimeout(celebrate, 780);
-        returnToWrite(2600);
+        memoTimer = setTimeout(function(){ memoTimer = null; openMemoSheet(ds, "write"); }, 1500);
       }
     } else toast("저장 공간이 부족해요");
   }
@@ -1998,16 +2040,13 @@
     if(vEl) vEl.textContent = s ? targetText(s) : "그날의 말씀 구절을 찾지 못했어요.";
     var mine = getWrite(ds);
     var mEl = document.getElementById("recallMine");
-    if(mEl){
-      if(mine){ mEl.className = "recall-mine"; mEl.textContent = mine; }
-      else { mEl.className = "recall-empty"; mEl.textContent = "이 날은 남긴 글이 없어요."; }
-    }
-    var memo = "";
-    try{ memo = localStorage.getItem(PK("memo:" + ds)) || ""; }catch(e){}
+    if(mEl) mEl.textContent = mine;   /* 필사 본문은 화면에 올리지 않고, 나중 토글 대비 데이터만 채워 둡니다 */
+    var memo = getMemo(ds);
     var mw = document.getElementById("recallMemoWrap"), mm = document.getElementById("recallMemo");
     if(mw && mm){
-      if(memo){ mw.style.display = "block"; mm.textContent = memo; }
-      else { mw.style.display = "none"; mm.textContent = ""; }
+      mw.style.display = "block";
+      if(memo){ mm.className = ""; mm.textContent = memo; }
+      else { mm.className = "recall-empty"; mm.textContent = "이 날은 남긴 묵상이 없어요."; }
     }
     var sheet = document.getElementById("recallSheet");
     if(sheet) sheet.classList.add("on");
@@ -2022,6 +2061,80 @@
     var c1 = document.getElementById("recallClose"); if(c1) c1.addEventListener("click", closeRecall);
     var c2 = document.getElementById("recallCloseBtn"); if(c2) c2.addEventListener("click", closeRecall);
     document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeRecall(); });
+  })();
+
+  /* ---------- 한 줄 묵상 입력 ----------
+     도장 직후 한 번 묻고, 저장하거나 건너뛰면 원래 흐름(다음 절)으로 돌아갑니다.
+     그날의 묵상은 날짜 하나에 하나(memo:YYYY-MM-DD)입니다. */
+  var memoDate = null, memoResume = null, memoTimer = null;
+  function memoHintText(existing){
+    return existing ? "이 날 남긴 묵상이에요. 고쳐도 되고, 그대로 두어도 괜찮아요."
+                    : "짧아도 괜찮아요. 남길 게 없으면 건너뛰세요.";
+  }
+  function openMemoSheet(ds, resume){
+    cancelReturn();
+    if(memoTimer){ clearTimeout(memoTimer); memoTimer = null; }
+    memoDate = ds || fmt(today);
+    memoResume = resume || "write";
+    var title = document.getElementById("memoTitle");
+    if(title) title.textContent = "한 줄 묵상 · " + mdLabel(memoDate);
+    var prev = getMemo(memoDate);
+    var inp = document.getElementById("memoInput");
+    if(inp) inp.value = prev;
+    var hint = document.getElementById("memoHint");
+    if(hint) hint.textContent = memoHintText(!!prev);
+    var sheet = document.getElementById("memoSheet");
+    if(sheet) sheet.classList.add("on");
+    setTimeout(function(){
+      var el = document.getElementById("memoInput");
+      if(!el) return;
+      try{ el.focus(); if(el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
+    }, 340);
+  }
+  function closeMemoSheet(){
+    if(memoTimer){ clearTimeout(memoTimer); memoTimer = null; }
+    var sheet = document.getElementById("memoSheet");
+    if(sheet) sheet.classList.remove("on");
+    var inp = document.getElementById("memoInput");
+    if(inp){ try{ inp.blur(); }catch(e){} inp.value = ""; }
+    memoDate = null; memoResume = null;
+  }
+  function finishMemo(note){
+    var mode = memoResume;
+    closeMemoSheet();
+    if(mode === "write"){
+      goTab("pageWrite");
+      nextReading();
+      if(note) toast(note + " · " + refLabel(sel) + " 이어서", 2800);
+    } else if(note){
+      toast(note, 2400);
+    }
+  }
+  function saveMemo(){
+    if(!memoDate) return;
+    var ds = memoDate;
+    var inp = document.getElementById("memoInput");
+    var txt = inp ? String(inp.value || "").replace(/^\s+|\s+$/g, "") : "";
+    if(!txt){ finishMemo(); return; }
+    if(!setMemo(ds, txt)){ toast("저장 공간이 부족해요", 2600); return; }
+    finishMemo(ds === fmt(today) ? "오늘의 묵상을 남겴어요" : mdLabel(ds) + " 묵상을 남겴어요");
+  }
+  function skipMemo(){ if(!memoDate) return; finishMemo(); }
+  (function wireMemo(){
+    var bg = document.getElementById("memoSheet");
+    if(bg) bg.addEventListener("click", function(e){ if(e.target === bg) skipMemo(); });
+    var c = document.getElementById("memoClose"); if(c) c.addEventListener("click", skipMemo);
+    var sk = document.getElementById("memoSkip"); if(sk) sk.addEventListener("click", skipMemo);
+    var sv = document.getElementById("memoSave"); if(sv) sv.addEventListener("click", saveMemo);
+    document.addEventListener("keydown", function(e){
+      if(!memoDate) return;
+      if(e.key === "Escape"){ skipMemo(); return; }
+      if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); saveMemo(); }
+    });
+    var inp = document.getElementById("memoInput");
+    if(inp) inp.addEventListener("focus", function(){
+      setTimeout(function(){ try{ inp.scrollIntoView({block:"center", behavior:"smooth"}); }catch(e){} }, 280);
+    });
   })();
 
   /* ---------- 다이얼 ---------- */
@@ -2299,7 +2412,7 @@
   }
 
   /* ---------- 설정과 백업 ---------- */
-  var KEEP = /^((kjv:)?(stamp:|sup:|written:|photo:|done:|sel:|src:|verses:|stage:)|reads|fs$|pref:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
+  var KEEP = /^((kjv:)?(stamp:|sup:|written:|photo:|done:|sel:|src:|verses:|stage:|memo:)|reads|fs$|pref:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
   function splashOn(){ return localStorage.getItem("pref:splash") !== "0"; }
   function syncSwitches(){
     var s1 = document.getElementById("soundSwitch"), s2 = document.getElementById("splashSwitch"), s3 = document.getElementById("fxSwitch");
