@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>말씀 필사</title>
+<meta name="description" content="Petra · 말씀 필사는 개역한글(1961)과 KJV 성경 66권을 무료로 필사하고, 하루 단위 도장과 통계로 말씀 묵상 습관을 만드는 웹 앱입니다.">
+<meta name="theme-color" content="#e4eef8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말씀 필사">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Petra · 말씀 필사">
+<meta property="og:title" content="Petra · 말씀 필사 — 하루 3분, 성경 필사 습관">
+<meta property="og:description" content="개역한글·KJV 성경 66권을 무료로 필사하고, 하루 단위 도장과 통계로 말씀 묵상 습관을 만들어 보세요.">
+<meta property="og:url" content="https://gospel201.github.io/petra/">
+<meta property="og:image" content="https://gospel201.github.io/petra/og-2026-12.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="말씀 필사 앱 화면 — 창세기 1:1을 한 글자씩 따라 쓰는 필사 화면">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Petra · 말씀 필사 — 하루 3분, 성경 필사 습관">
+<meta name="twitter:description" content="개역한글·KJV 성경 66권을 무료로 필사하고, 하루 단위 도장과 통계로 묵상 습관을 만들어 보세요.">
+<meta name="twitter:image" content="https://gospel201.github.io/petra/og-2026-12.png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4429054994586030" crossorigin="anonymous"></script>
 <style>
   /* ===== 디자인 시스템 — 빛이 드는 종이 위에 유리 한 겹 =====
@@ -51,6 +70,16 @@
   .ctrl-wrap .sep{width:1px;height:16px;background:var(--card-line);margin:0 2px;flex:0 0 auto}
   .ctrl-wrap .rcount{font-size:11.5px;font-weight:700;color:var(--ink-2);min-width:22px;text-align:center;flex:0 0 auto}
   @media (max-width:410px){ .card-head .ttl{display:none} }
+  /* 이어서 읽기 — 마지막 위치에서 이어올 때만 보이는 칩 */
+  .cont-chip{display:none;align-items:center;gap:5px;margin:0 0 8px;padding:6px 11px 6px 9px;
+    border-radius:999px;border:1px solid rgba(47,93,140,.22);background:rgba(255,255,255,.62);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    font-family:inherit;font-size:11.5px;color:var(--accent);letter-spacing:-.01em;cursor:pointer}
+  .cont-chip.on{display:inline-flex}
+  .cont-chip .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7;flex:0 0 auto}
+  .cont-chip b{font-weight:700;color:var(--deep);margin-left:1px}
+  .cont-chip .arw{font-size:9px;opacity:.65;margin-left:1px}
+  .cont-chip:active{transform:scale(.98)}
   .fbtn{
     width:34px;height:30px;border-radius:9px;padding:0;
     border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.5);
@@ -330,6 +359,20 @@
     background:#fffdf8;font-family:inherit;font-size:14px;color:var(--ink-2);cursor:pointer}
   .sheet-actions button.primary{background:var(--deep);color:#f7fafd;border-color:transparent;font-weight:700}
 
+  /* 다시 읽기 — 그날의 말씀·내 글·묵상 */
+  .recall-card{margin:8px 2px 2px;padding:14px 14px 12px;border-radius:16px;
+    background:rgba(255,255,255,.72);border:1px solid var(--card-line);
+    max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .recall-ref{font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--accent);margin-bottom:7px}
+  .recall-verse{margin:0;font-family:Hahmlet,serif;font-size:15.5px;line-height:1.85;color:var(--ink);letter-spacing:-.01em;word-break:keep-all}
+  .recall-sep{height:1px;background:var(--card-line);margin:12px 0 10px}
+  .recall-label{font-size:10px;letter-spacing:.14em;color:var(--ink-3);font-weight:700;text-transform:uppercase;margin-bottom:5px}
+  .recall-mine,.recall-memo p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.85;color:var(--ink-2)}
+  .recall-mine{font-family:Hahmlet,serif}
+  .recall-empty{margin:0;font-size:12.5px;line-height:1.7;color:var(--ink-3)}
+  .recall-memo{margin-top:12px;padding-top:10px;border-top:1px dashed var(--card-line)}
+  .recall-memo p{font-size:13.5px;color:var(--ink)}
+
   .mic-lede{font-size:13px;line-height:1.65;color:var(--ink-2);margin:6px 2px 10px}
   .mic-steps{margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.85;color:var(--ink-2)}
   .mic-steps b{color:var(--ink)}
@@ -357,7 +400,8 @@
       0 0 60px -10px rgba(160,205,245,.95);
     transform:scale(2.4) rotate(-18deg);opacity:0;
   }
-  #stampFx.on .seal{animation:stampIn .58s cubic-bezier(.2,1.45,.4,1) forwards}
+  #stampFx.on .seal{animation:stampIn .58s cubic-bezier(.2,1.45,.4,1) forwards, stampThud .26s ease-out .56s forwards}
+  @keyframes stampThud{0%{transform:scale(1) rotate(-8deg)}42%{transform:scale(1.02) rotate(-8deg)}100%{transform:scale(.99) rotate(-8deg)}}
   @keyframes stampIn{
     0%{transform:scale(2.5) rotate(-18deg);opacity:0}
     55%{transform:scale(.93) rotate(-8deg);opacity:1}
@@ -380,6 +424,12 @@
   #stampFx .ink{position:absolute;width:152px;height:152px;border-radius:50%;border:2px solid rgba(90,140,190,.5);opacity:0}
   #stampFx.on .ink{animation:inkOut .8s ease-out .18s forwards}
   @keyframes inkOut{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.65);opacity:0}}
+  /* 종이에 스민 듯한 번짐 한 프레임 */
+  #stampFx .bleed{position:absolute;width:176px;height:176px;border-radius:50%;opacity:0;pointer-events:none;
+    background:radial-gradient(circle, rgba(47,93,140,.30) 0%, rgba(47,93,140,.14) 46%, rgba(47,93,140,0) 72%);
+    filter:blur(7px);transform:scale(.9)}
+  #stampFx.on .bleed{animation:bleedOut .62s ease-out .1s forwards}
+  @keyframes bleedOut{0%{opacity:.5;transform:scale(.86)}22%{opacity:.34;transform:scale(.97)}100%{opacity:0;transform:scale(1.2)}}
 
   .give-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
   .give-ttl{font-size:11px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;font-weight:700}
@@ -912,6 +962,7 @@
           <button class="fbtn" id="fsMinus" aria-label="글씨 작게"><span class="g">가</span><span class="s">−</span></button>
         </div>
       </div>
+      <button class="cont-chip" id="contChip" type="button"><span class="dot"></span>이어서 · <b id="contChipRef">—</b><span class="arw">▾</span></button>
       <div class="reader" id="reader"></div>
     </div>
 
@@ -925,7 +976,7 @@
 
       <button class="done-btn" id="doneBtn" data-txt="doneBtn">도장 받기</button>
       <div class="grade-line" id="gradeLine"></div>
-      <div class="ad-slot ad-txt" id="adWriteSlot"><span><b>AD</b> 텍스트 광고 영역 (한 줄 링크형)</span></div>
+      <div class="ad-slot ad-txt" id="adWriteSlot" style="display:none"><span><b>AD</b> 텍스트 광고 영역 (한 줄 링크형)</span></div>
     </div>
 
   </section>
@@ -947,7 +998,7 @@
         <div class="srow"><span>도장</span><b id="sCount">0</b></div>
         <div class="srow"><span>연속</span><b id="sStreak">0</b></div>
       </div>
-      <div class="ad-slot" id="adCalSlot"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
+      <div class="ad-slot" id="adCalSlot" style="display:none"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
     </div>
 
     <div class="card" id="bibleStatsCard">
@@ -988,7 +1039,7 @@
         <button class="bstat-tab" data-filter="done">필사한 책</button>
       </div>
       <div class="bstat-list" id="bstatList"></div>
-      <div class="ad-slot ad-img" id="adStatsSlot"><span><b>AD</b> 이미지형 광고 영역 (320×100)</span></div>
+      <div class="ad-slot ad-img" id="adStatsSlot" style="display:none"><span><b>AD</b> 이미지형 광고 영역 (320×100)</span></div>
     </div>
 
   </section>
@@ -1050,7 +1101,7 @@
       <div class="rowline"><span>시작 화면</span><button class="switch on" id="splashSwitch" aria-label="시작 화면 켜기 끄기"><i></i></button></div>
     </div>
 
-    <div class="ad-slot" id="adSetSlot"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
+    <div class="ad-slot" id="adSetSlot" style="display:none"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
   </section>
 </div>
 
@@ -1156,8 +1207,29 @@
   </div>
 </div>
 
+<div class="sheet-bg" id="recallSheet">
+  <div class="sheet">
+    <div class="sheet-head"><b id="recallTitle">다시 읽기</b><button id="recallClose">×</button></div>
+    <div class="recall-card">
+      <div class="recall-ref" id="recallRef">—</div>
+      <p class="recall-verse" id="recallVerse"></p>
+      <div class="recall-sep"></div>
+      <div class="recall-label">내가 쓴 필사</div>
+      <p class="recall-mine" id="recallMine"></p>
+      <div class="recall-memo" id="recallMemoWrap">
+        <div class="recall-label">한 줄 묵상</div>
+        <p id="recallMemo"></p>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button id="recallCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div id="stampFx">
   <div class="ink"></div>
+  <div class="bleed"></div>
   <div class="seal">
     <div class="em" id="sealEm"></div>
     <div class="t">인증</div>
@@ -1260,6 +1332,8 @@
   function setSel(ds, sel){
     try{ localStorage.setItem(PK("sel:"+ds), JSON.stringify(sel)); }catch(e){}
     try{ localStorage.setItem(PK("src:"+ds), refLabel(sel)); }catch(e){}
+    setLastSel(sel);
+    if(ds === fmt(today) && resumed){ resumed = false; renderContChip(); }
     scheduleSync();
   }
   function verses(s){ return BIBLE.b[s.b][s.c-1] || []; }
@@ -1274,6 +1348,26 @@
   }
 
   var sel = null;
+  var resumed = false;
+  function getLastSel(){
+    try{
+      var raw = localStorage.getItem("pref:last");
+      if(raw){ var o = JSON.parse(raw); if(o && BIBLE.b[o.b] && BIBLE.b[o.b][o.c-1]) return o; }
+    }catch(e){}
+    return null;
+  }
+  function setLastSel(s){
+    try{ localStorage.setItem("pref:last", JSON.stringify(s)); }catch(e){}
+  }
+  function renderContChip(){
+    var el = document.getElementById("contChip");
+    if(!el) return;
+    el.classList.toggle("on", !!resumed);
+    if(resumed){
+      var b = document.getElementById("contChipRef");
+      if(b) b.textContent = refLabel(sel);
+    }
+  }
 
   /* 놓친 날 보충 필사 상태 (null이면 오늘 필사) */
   var supDate = null, supPick = null;
@@ -1357,6 +1451,7 @@
   /* ---------- 읽기 ---------- */
   function renderHeader(){
     document.getElementById("refLabel").textContent = refLabel(sel);
+    renderContChip();
   }
   function scrollToStart(){
     var host = document.getElementById("reader");
@@ -1555,7 +1650,7 @@
               return;
             }
             if(getStamp(ds)){
-              toast(getSup(ds) ? (mdLabel(ds) + " 보충 도장을 찍은 날이에요") : "이미 도장을 찍은 날이에요");
+              openRecall(ds);
               return;
             }
             openSupSheet(ds);
@@ -1776,6 +1871,7 @@
           if(cEl){ cEl.classList.remove("landed"); void cEl.offsetWidth; cEl.classList.add("landed"); }
         }, 60);
         playStampSound();
+        stampThump();
         setTimeout(function(){ showStampFx({sup: true, date: ds}); }, 320);
         setTimeout(function(){ toast("늦었지만 다시 이어냈어요! 연속 " + st + "일째", 4600); }, 900);
         setTimeout(function(){ refreshButton(); renderReader(); renderWrite(); }, 160);
@@ -1784,6 +1880,7 @@
       goCalendar();
       setTimeout(function(){ renderCal(true); }, 60);
       playStampSound();
+      stampThump();
       showStampFx();
       setTimeout(function(){ refreshButton(); renderReader(); updateGrade(); }, 160);
       if(afterStage !== beforeStage2){
@@ -1863,6 +1960,69 @@
     document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeSupSheet(); });
   })();
 
+  /* ---------- 다시 읽기 (지난 날의 필사) ---------- */
+  function recallSel(ds){
+    var s = getSel(ds);
+    if(s) return s;
+    var pre = PK("done:"), map = {}, best = null, bestN = 0;
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(!k || k.indexOf(pre) !== 0) continue;
+        if(localStorage.getItem(k) !== ds) continue;
+        var p = k.slice(pre.length).split(":");
+        var b = parseInt(p[0],10), c = parseInt(p[1],10), v = parseInt(p[2],10);
+        if(isNaN(b) || isNaN(c) || isNaN(v)) continue;
+        var key = b + ":" + c;
+        if(!map[key]) map[key] = {b:b, c:c, min:v, max:v, n:1};
+        else { var m = map[key]; m.n++; if(v < m.min) m.min = v; if(v > m.max) m.max = v; }
+      }
+      for(var mk in map){
+        var e = map[mk];
+        if(!best || e.n > bestN || (e.n === bestN && (e.b < best.b || (e.b === best.b && e.c < best.c)))){
+          best = e; bestN = e.n;
+        }
+      }
+    }catch(e){}
+    if(best && BIBLE.b[best.b] && BIBLE.b[best.b][best.c-1]) return {b:best.b, c:best.c, v1:best.min, v2:best.max};
+    return null;
+  }
+  function openRecall(ds){
+    var s = recallSel(ds);
+    var title = document.getElementById("recallTitle");
+    if(title) title.textContent = "다시 읽기 · " + mdLabel(ds);
+    var refEl = document.getElementById("recallRef");
+    if(refEl) refEl.textContent = (s ? refLabel(s) : mdLabel(ds)) + (getSup(ds) ? " · 보충 도장" : "");
+    var vEl = document.getElementById("recallVerse");
+    if(vEl) vEl.textContent = s ? targetText(s) : "그날의 말씀 구절을 찾지 못했어요.";
+    var mine = getWrite(ds);
+    var mEl = document.getElementById("recallMine");
+    if(mEl){
+      if(mine){ mEl.className = "recall-mine"; mEl.textContent = mine; }
+      else { mEl.className = "recall-empty"; mEl.textContent = "이 날은 남긴 글이 없어요."; }
+    }
+    var memo = "";
+    try{ memo = localStorage.getItem(PK("memo:" + ds)) || ""; }catch(e){}
+    var mw = document.getElementById("recallMemoWrap"), mm = document.getElementById("recallMemo");
+    if(mw && mm){
+      if(memo){ mw.style.display = "block"; mm.textContent = memo; }
+      else { mw.style.display = "none"; mm.textContent = ""; }
+    }
+    var sheet = document.getElementById("recallSheet");
+    if(sheet) sheet.classList.add("on");
+  }
+  function closeRecall(){
+    var sheet = document.getElementById("recallSheet");
+    if(sheet) sheet.classList.remove("on");
+  }
+  (function wireRecall(){
+    var bg = document.getElementById("recallSheet");
+    if(bg) bg.addEventListener("click", function(e){ if(e.target === bg) closeRecall(); });
+    var c1 = document.getElementById("recallClose"); if(c1) c1.addEventListener("click", closeRecall);
+    var c2 = document.getElementById("recallCloseBtn"); if(c2) c2.addEventListener("click", closeRecall);
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeRecall(); });
+  })();
+
   /* ---------- 다이얼 ---------- */
   var ITEM = 50;
   var dialBook = document.getElementById("dialBook");
@@ -1919,6 +2079,8 @@
   }
   function closeSheet(){ document.getElementById("sheetBg").classList.remove("on"); }
   document.getElementById("openSheet").addEventListener("click", openSheet);
+  var contChipEl = document.getElementById("contChip");
+  if(contChipEl) contChipEl.addEventListener("click", openSheet);
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   document.getElementById("sheetCancel").addEventListener("click", closeSheet);
   document.getElementById("sheetOk").addEventListener("click", function(){
@@ -2070,6 +2232,9 @@
 
   /* ---------- 도장 소리와 이펙트 ---------- */
   var actx = null;
+  function stampThump(){
+    try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+  }
   function playStampSound(){
     if(!soundOn()) return;
     try{
@@ -2796,7 +2961,10 @@
     document.getElementById("splash").classList.add("off");
     return;
   }
-  sel = getSel(fmt(today)) || DEF;
+  sel = getSel(fmt(today));
+  var prevSel = sel ? null : getLastSel();
+  sel = clampSel(sel || prevSel || DEF);
+  resumed = !!prevSel;
   var arr0 = verses(sel);
   if(!arr0.length){ sel = DEF; arr0 = verses(sel); }
   if(sel.v2 > arr0.length) sel.v2 = arr0.length;
