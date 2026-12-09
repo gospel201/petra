@@ -178,15 +178,6 @@
   .grade-line .sp{color:#4f9d63}
   .grade-line .tr{color:#2f6b4f}
   .grade-line .fr{color:#c1573f}
-  .photo-add{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);
-    border:1px dashed rgba(47,93,140,.3);border-radius:10px;padding:7px 11px;cursor:pointer;background:#fff}
-  .photo-hint{font-size:11px;color:var(--ink-3);line-height:1.4;flex:1 1 120px}
-  .photo-prev{position:relative;margin-top:10px;display:none}
-  .photo-prev.on{display:block}
-  .photo-prev img{width:100%;max-height:200px;object-fit:cover;border-radius:12px;display:block;cursor:zoom-in}
-  .photo-del{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;border:none;
-    background:rgba(20,24,30,.55);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center}
-
   .done-btn{
     margin-top:11px;width:100%;padding:15px;border:none;border-radius:14px;
     background:var(--deep);
@@ -265,13 +256,10 @@
   .stat b.warn{color:var(--coral)}
   .note{font-size:10.5px;line-height:1.55;color:var(--ink-3);margin:6px 2px 0}
 
-  /* 기부 */
-  .big-num{font-family:Hahmlet,serif;font-size:34px;font-weight:600;letter-spacing:-.02em;margin:2px 0 2px}
-  .big-sub{font-size:12px;color:var(--ink-2);margin:0 0 10px}
+  /* 설정 줄 */
   .rowline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--card-line);font-size:13px;color:var(--ink-2)}
   .rowline:last-child{border-bottom:none}
   .rowline b{color:var(--ink);font-weight:600}
-  .empty-note{font-size:12.5px;line-height:1.75;color:var(--ink-3);padding:12px 0 4px}
 
   /* 탭바 — 바닥에 살짝 뜬 유리 알약 */
   .tabbar{
@@ -450,9 +438,6 @@
   #stampFx.on .bleed{animation:bleedOut .62s ease-out .1s forwards}
   @keyframes bleedOut{0%{opacity:.5;transform:scale(.86)}22%{opacity:.34;transform:scale(.97)}100%{opacity:0;transform:scale(1.2)}}
 
-  .give-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
-  .give-ttl{font-size:11px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;font-weight:700}
-  .give-amt{font-size:23px;font-weight:700;letter-spacing:-.02em}
   .set-title{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
   .set-desc{font-size:12px;line-height:1.72;color:var(--ink-2);margin:0 0 4px}
   .set-note{font-size:11px;line-height:1.65;color:var(--ink-3);margin:10px 0 0}
@@ -469,37 +454,12 @@
   .switch.on{background:var(--accent)}
   .switch.on i{left:22px}
 
-  .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:2px 0 8px}
-  .mode-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px;
-    border-radius:13px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.45);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;text-align:left;font-family:inherit}
-  .mode-btn b{font-size:13px;color:var(--ink);font-weight:700}
-  .mode-btn span{font-size:10.5px;color:var(--ink-3)}
-  .mode-btn.on{background:linear-gradient(160deg, rgba(160,200,240,.95), rgba(80,130,190,.95));border-color:transparent}
-  .mode-btn.on b{color:#fff}
-  .mode-btn.on span{color:rgba(255,255,255,.85)}
-  .plan-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
-  .plan-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;
-    border-radius:12px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.45);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;font-family:inherit}
-  .plan-btn b{font-size:13px;color:var(--ink)}
-  .plan-btn span{font-size:11px;color:var(--ink-2);font-weight:600}
-  .plan-btn.on{background:linear-gradient(160deg, rgba(160,200,240,.95), rgba(80,130,190,.95));border-color:transparent}
-  .plan-btn.on b,.plan-btn.on span{color:#fff}
-  .chal-stats{margin-top:4px}
-  .news-item{margin-top:9px;padding:10px 11px;border-radius:12px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.85)}
-  .news-item b{font-size:12.5px;color:var(--ink);display:block;margin:3px 0 3px}
-  .news-item p{margin:0;font-size:11px;line-height:1.55;color:var(--ink-3)}
-  .news-tag{font-size:9.5px;padding:2px 6px;border-radius:6px;background:rgba(47,93,140,.12);color:var(--accent);font-weight:700}
-
   .ad-slot{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;
     border:1px dashed rgba(47,93,140,.3);background:rgba(255,255,255,.35);margin:2px 0 8px}
   .ad-slot.slim{padding:8px 12px}
   .ad-slot p{margin:0;font-size:11px;color:var(--ink-3);line-height:1.4}
   .ad-tag{font-size:9px;font-weight:800;letter-spacing:.08em;color:#fff;background:rgba(47,93,140,.55);
     padding:2px 5px;border-radius:4px;flex:0 0 auto}
-  body.member .ad-slot{display:none}
-
   /* 온보딩 */
   #onboard{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
     background:radial-gradient(120% 60% at 50% -6%, #e4eef8 0%, #f2f6fb 38%, var(--paper) 80%), var(--paper);
@@ -550,12 +510,6 @@
   #tourNext{background:var(--deep);color:#f7fafd}
   #tourEnd{background:transparent;color:var(--ink-3);font-weight:500}
 
-  .pledge-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0 8px}
-  .pledge-btn{padding:9px 2px;border-radius:11px;border:1px solid rgba(255,255,255,.9);
-    background:rgba(255,255,255,.45);font-family:inherit;font-size:11.5px;font-weight:700;
-    color:var(--ink-2);cursor:pointer}
-  .pledge-btn.on{background:linear-gradient(160deg, rgba(160,200,240,.95), rgba(80,130,190,.95));color:#fff;border-color:transparent}
-
   .noti-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;
     gap:6px;margin:2px 0 8px;max-width:336px}
   .noti-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -596,10 +550,6 @@
     background:rgba(34,40,54,.95);color:#f8ecdc;font-size:13.5px;line-height:1.5;padding:12px 18px;border-radius:999px;
     transition:all .26s ease;pointer-events:none;z-index:60;max-width:86vw;text-align:center;font-weight:600}
   .toast.on{transform:translate(-50%,0);opacity:1}
-
-  .viewer{position:fixed;inset:0;background:rgba(15,18,24,.93);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
-  .viewer.on{display:flex}
-  .viewer img{max-width:100%;max-height:100%;border-radius:12px}
 
   /* 스플래시 (앱에 들어올 때 한 번) */
   #splash{
@@ -653,24 +603,20 @@
   .ref-label, .rcount, .cal-head span, .srow b, .stat b, .num, .eyebrow,
   .ref-btn span, .dial .it.on, .apt-time{font-family:var(--mono); letter-spacing:0}
   /* 2) 손대는 것 = 유리, 보는 것 = 종이 */
-  .fbtn, .rbtn, .ref-btn, .recite-btn, .plan-btn, .pledge-btn, .mode-btn, .noti-chip,
+  .fbtn, .rbtn, .ref-btn, .recite-btn, .noti-chip,
   .txt-input, .set-btn.ghost, .fs-btn, .tabbar{
     background:var(--glass);
     border:1px solid var(--glass-line);
     backdrop-filter:blur(12px) saturate(140%);
     -webkit-backdrop-filter:blur(12px) saturate(140%);
   }
-  .fbtn, .rbtn, .ref-btn, .plan-btn, .pledge-btn, .mode-btn, .noti-chip, .txt-input{
+  .fbtn, .rbtn, .ref-btn, .noti-chip, .txt-input{
     border-radius:var(--r-1);
   }
   .set-btn, .recite-btn, .done-btn{border-radius:var(--r-2)}
   /* 3) 강조는 한 번만: 주된 버튼은 먹, 금빛은 도장에만 */
   .set-btn{background:var(--deep); color:#f7fafd; border:1px solid transparent}
   .done-btn{background:var(--deep); color:#f7fafd}
-  .mode-btn.on, .plan-btn.on, .pledge-btn.on{
-    background:var(--deep); border-color:transparent; color:#f7fafd;
-  }
-  .mode-btn.on b, .mode-btn.on span, .plan-btn.on b, .plan-btn.on span, .pledge-btn.on{color:#f7fafd}
   /* 4) 선은 1px, 그림자 대신 빛 */
   .card{box-shadow:0 1px 1px rgba(255,255,255,.7) inset, var(--shadow)}
   /* 5) 유리 도장: 금빛 한 점 */
@@ -710,7 +656,7 @@
   .ref-label{font-weight:700; font-size:12px; letter-spacing:0}
   /* 손대는 것: 반투명 유리 버튼 */
   .fbtn, .rbtn, .ref-btn, .recite-btn, .noti-chip, .txt-input,
-  .set-btn.ghost, .fs-btn, .plan-btn, .pledge-btn, .mode-btn{
+  .set-btn.ghost, .fs-btn{
     background:rgba(255,255,255,.65) !important;
     border:1px solid rgba(255,255,255,.92) !important;
     border-radius:12px !important;
@@ -725,10 +671,6 @@
     border:1px solid rgba(255,255,255,.25) !important;
     border-radius:14px !important;
     box-shadow:0 6px 16px -6px rgba(47,93,140,.45) !important;
-  }
-  .plan-btn.on, .pledge-btn.on, .mode-btn.on{
-    background:linear-gradient(135deg, #2f5d8c 0%, #224468 100%) !important;
-    color:#ffffff !important; border-color:transparent !important;
   }
   .tabbar{
     background:linear-gradient(180deg, rgba(255,255,255,.84) 0%, rgba(240,248,255,.72) 100%) !important;
@@ -901,7 +843,6 @@
     padding:7px 14px;border-radius:999px;border:none;cursor:pointer;
     background:#2f5d8c;color:#fff;font-size:12px;font-weight:700;
   }
-  body.member .ad-slot{display:none !important}
   .ad-slot{
     margin-top:12px;min-height:54px;border-radius:14px;padding:8px 12px;
     background:rgba(255,255,255,.48);border:1px dashed rgba(47,93,140,.22);
@@ -1197,23 +1138,6 @@
   </div>
 </div>
 
-<div class="sheet-bg" id="pledgeSheet">
-  <div class="sheet">
-    <div class="sheet-head"><b>하루 약속액</b><button id="pledgeClose">×</button></div>
-    <p class="mic-lede">실패한 날 하루에 기부할 금액이에요. 1,000원 단위로 고르세요.</p>
-    <div class="dials-wrap">
-      <div class="band"></div>
-      <div class="dials" style="grid-template-columns:1fr">
-        <div class="dial" id="pledgeDial"></div>
-      </div>
-    </div>
-    <div class="sheet-actions">
-      <button id="pledgeCancel">취소</button>
-      <button class="primary" id="pledgeOk">이 금액으로</button>
-    </div>
-  </div>
-</div>
-
 <div class="sheet-bg" id="supSheet">
   <div class="sheet">
     <div class="sheet-head"><b>놓친 날 보충 필사</b><button id="supClose">×</button></div>
@@ -1308,7 +1232,6 @@
   /* 진행 기록은 버전별로 따로 쌓입니다 */
   function PK(k){ return VER === "kjv" ? "kjv:" + k : k; }
   var START = "2026-12-05";
-  var FINE = 1000;
   var WD = ["일","월","화","수","목","금","토"];
   var DEF = {b:0, c:1, v1:1, v2:1};
 
@@ -1346,8 +1269,6 @@
       scheduleSync(); return true;
     }catch(e){ return false; }
   }
-  function getPhoto(ds){ return localStorage.getItem(PK("photo:"+ds)) || ""; }
-  function setPhoto(ds,v){ try{ if(v) localStorage.setItem(PK("photo:"+ds),v); else localStorage.removeItem(PK("photo:"+ds)); return true; }catch(e){ return false; } }
 
   function getSel(ds){
     try{
@@ -1424,7 +1345,6 @@
       if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
     document.querySelectorAll(".page").forEach(function(p){ p.classList.toggle("on", p.id === id); });
-    if(id === "pageSet" && typeof renderMode === "function") renderMode();
     if(id === "pageCal" && typeof renderCal === "function") renderCal();
     window.scrollTo(0,0);
   }
@@ -1636,14 +1556,14 @@
 
   /* ---------- 달력 ---------- */
   function summary(){
-    var stamped=0, fine=0, streak=0;
+    var stamped=0, streak=0;
     var c = new Date(startD);
-    while(c < today){ if(getStamp(fmt(c))) stamped++; else fine++; c = addDays(c,1); }
+    while(c < today){ if(getStamp(fmt(c))) stamped++; c = addDays(c,1); }
     if(getStamp(fmt(today))) stamped++;
     var s = new Date(today);
     if(!getStamp(fmt(s))) s = addDays(s,-1);
     while(s >= startD && getStamp(fmt(s))){ streak++; s = addDays(s,-1); }
-    return {stamped:stamped, fine:fine, streak:streak};
+    return {stamped:stamped, streak:streak};
   }
   function renderCal(pop){
     var host = document.getElementById("grid"), wdRow = document.getElementById("wdRow");
@@ -1704,8 +1624,6 @@
     }
     var s = summary();
     document.getElementById("sCount").textContent = s.stamped;    document.getElementById("sStreak").textContent = s.streak;
-    var f = document.getElementById("sFine");
-    if(f){ f.textContent = (s.fine*FINE).toLocaleString("ko-KR"); f.classList.toggle("warn", s.fine > 0); }
     if(pop){
       var tc = host.querySelector(".cell.today");
       if(tc){
@@ -1798,16 +1716,6 @@
       out += '<span class="gl-chip ' + it[1] + (on ? " on" : "") + '">' + it[0] + " " + it[2] + "</span>";
     }
     el.innerHTML = out;
-  }
-  function renderGive(){
-    var s = summary();
-    var amt = s.fine * FINE;
-    var a = document.getElementById("giveTotal");
-    if(a) a.textContent = amt.toLocaleString("ko-KR") + "원";
-    var d = document.getElementById("giveDays");
-    if(d) d.textContent = s.stamped + "일";
-    var p = document.getElementById("givePlan");
-    if(p) p.textContent = amt.toLocaleString("ko-KR") + "원";
   }
 
   /* ---------- 인증 ---------- */
@@ -2412,7 +2320,8 @@
   }
 
   /* ---------- 설정과 백업 ---------- */
-  var KEEP = /^((kjv:)?(stamp:|sup:|written:|photo:|done:|sel:|src:|verses:|stage:|memo:)|reads|fs$|pref:|chal:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
+  /* 보존·동기화하는 저장 키: 필사 기록·묵상·선택 위치 등(stamp/sup/written/done/sel/src/verses/stage/memo) + 화면 문구(fs) + 설정(pref:) */
+  var KEEP = /^((kjv:)?(stamp:|sup:|written:|done:|sel:|src:|verses:|stage:|memo:)|fs$|pref:)/;  function soundOn(){ return localStorage.getItem("pref:sound") !== "0"; }
   function splashOn(){ return localStorage.getItem("pref:splash") !== "0"; }
   function syncSwitches(){
     var s1 = document.getElementById("soundSwitch"), s2 = document.getElementById("splashSwitch"), s3 = document.getElementById("fxSwitch");
@@ -2483,7 +2392,7 @@
         }
         sel = getSel(fmt(today)) || DEF;
         renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton();
-        renderCal(); renderGive(); updateGrade(); updateBackupInfo();
+        renderCal(); updateGrade(); updateBackupInfo();
         toast(n + "개 기록을 불러왔어요", 2800);
       }catch(e){ toast("파일을 읽지 못했어요"); }
     };
@@ -2553,7 +2462,7 @@
       syncVerChips();
       sel = clampSel(getSel(fmt(today)) || DEF);
       renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton();
-      renderCal(); renderGive(); updateGrade(); renderBibleStats(); renderNoti(); syncSwitches(); updateBackupInfo();
+      renderCal(); updateGrade(); renderBibleStats(); renderNoti(); syncSwitches(); updateBackupInfo();
     }
     if(VER === "kjv" && !window.BIBLE_KJV){ loadKJV(applyUI); } else { applyUI(); }
   }
@@ -2674,148 +2583,8 @@
     toast(next ? "축하 이펙트를 켰어요" : "축하 이펙트를 껐어요", 1800);
   });
 
-  /* ---------- 운영 방식·서약 챌린지 ---------- */
-  function mode(){ return localStorage.getItem("pref:mode") === "challenge" ? "challenge" : "free"; }
+  /* ---------- 효과 설정 ---------- */
   function effectsOn(){ return localStorage.getItem("pref:fx") !== "0"; }
-  function isMember(){ return localStorage.getItem("pref:member") === "1"; }
-  function pledgePerDay(){ var v = parseInt(localStorage.getItem("chal:perDay"), 10); return (v >= 100) ? v : 1000; }
-  function pledgeDays(){ var v = parseInt(localStorage.getItem("chal:days"), 10); return (v >= 1) ? v : 30; }
-  function won(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
-  function challengeStats(){
-    var start = localStorage.getItem("chal:start") || ""; if(!start) return null;
-    var per = pledgePerDay(), days = pledgeDays();
-    var s = parseDate(start), e = addDays(s, days);
-    var upto = today < e ? today : addDays(e, -1);
-    var stamped = 0, missed = 0, passed = 0, d = new Date(s);
-    while(d <= upto){ passed++; if(getStamp(fmt(d))) stamped++; else missed++; d = addDays(d, 1); }
-    return {per:per, days:days, start:start, end:fmt(e), passed:passed, stamped:stamped, missed:missed,
-      donation: missed * per, left: Math.max(0, Math.round((e - today) / 86400000)), done: today >= e};
-  }
-  function periodLabel(days){ return days >= 365 ? "1년" : days >= 180 ? "6개월" : "1개월"; }
-  function renderMode(){
-    var m = mode(), st = challengeStats();
-    var mf = document.getElementById("modeFree"), mc = document.getElementById("modeChal");
-    if(mf) mf.classList.toggle("on", m === "free");
-    if(mc) mc.classList.toggle("on", m === "challenge");
-    var cc = document.getElementById("challengeCard");
-    if(cc) cc.style.display = m === "challenge" ? "" : "none";
-    var mn = document.getElementById("modeNote");
-    if(mn) mn.textContent = m === "challenge"
-      ? "서약 중이에요. 모든 날을 채우면 기부금 0원, 미인증한 날만큼만 기부합니다."
-      : "일반 모드는 광고로 운영돼요. 필사 기록은 그대로 무료입니다.";
-    Array.prototype.forEach.call(document.querySelectorAll(".plan-btn"), function(b){
-      b.classList.toggle("on", parseInt(b.dataset.days, 10) === pledgeDays());
-    });
-    var per = pledgePerDay();
-    Array.prototype.forEach.call(document.querySelectorAll(".pledge-btn[data-amt]"), function(b){
-      b.classList.toggle("on", parseInt(b.dataset.amt, 10) === per);
-    });
-    var pc = document.getElementById("pledgeCustom");
-    if(pc){
-      var isPreset = per === 500 || per === 1000 || per === 3000;
-      pc.classList.toggle("on", !isPreset);
-      pc.textContent = isPreset ? "직접" : won(per);
-    }
-    var el;
-    if((el = document.getElementById("cRate"))) el.textContent = won(per);
-    if((el = document.getElementById("cStamped"))) el.textContent = st ? st.stamped + "일" : "0";
-    if((el = document.getElementById("cDonate"))) el.textContent = st ? won(st.donation) : "0원";
-    if((el = document.getElementById("cLeft"))) el.textContent = st ? (st.done ? "서약 기간 종료" : st.left + "일") : "—";
-    if((el = document.getElementById("chalStart"))) el.textContent = st && !st.done ? "서약 다시 시작" : "서약 시작";
-    if((el = document.getElementById("newsTotal"))) el.textContent = won(st ? st.donation : 0);
-    if((el = document.getElementById("memberState"))) el.textContent = isMember() ? "멤버십 (미리보기)" : "무료";
-    if((el = document.getElementById("memberBtn"))) el.textContent = isMember() ? "미리보기 끄기" : "미리보기: 광고 숨기기";
-    document.body.classList.toggle("member", isMember());
-  }
-  (function wireMode(){
-    var mf = document.getElementById("modeFree"), mc = document.getElementById("modeChal");
-    if(mf) mf.addEventListener("click", function(){ try{ localStorage.setItem("pref:mode","free"); }catch(e){} renderMode(); toast("일반 모드로 바뀌었어요", 1800); });
-    if(mc) mc.addEventListener("click", function(){ try{ localStorage.setItem("pref:mode","challenge"); }catch(e){} renderMode(); toast("서약 모드예요. 기간을 골라 주세요", 2200); });
-    Array.prototype.forEach.call(document.querySelectorAll(".plan-btn"), function(b){
-      b.addEventListener("click", function(){
-        try{ localStorage.setItem("chal:days", b.dataset.days); }catch(e){}
-        if(!localStorage.getItem("chal:start")){ try{ localStorage.setItem("chal:start", fmt(today)); }catch(e){} }
-        renderMode();
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll(".pledge-btn[data-amt]"), function(b){
-      b.addEventListener("click", function(){
-        try{ localStorage.setItem("chal:perDay", b.dataset.amt); }catch(e){}
-        renderMode();
-      });
-    });
-    var cs = document.getElementById("chalStart");
-    if(cs) cs.addEventListener("click", function(){
-      try{ localStorage.setItem("chal:start", fmt(today)); }catch(e){}
-      var st = challengeStats();
-      renderMode();
-      toast(st ? periodLabel(st.days) + " 서약 시작 · 하루 " + won(st.per) : "서약 시작", 3000);
-    });
-    var mb = document.getElementById("memberBtn");
-    if(mb) mb.addEventListener("click", function(){
-      var next = !isMember();
-      try{ localStorage.setItem("pref:member", next ? "1" : "0"); }catch(e){}
-      renderMode();
-      toast(next ? "멤버십 미리보기 · 광고가 숨겨졌어요" : "미리보기를 껐어요", 2200);
-    });
-  })();
-
-  /* 하루 약속액 직접 설정 (천원 단위 다이얼) */
-  var pledgeSheet = document.getElementById("pledgeSheet");
-  var pledgeTmp = 1000;
-  function buildPledgeDial(current){
-    var el = document.getElementById("pledgeDial");
-    if(!el) return;
-    el.innerHTML = "";
-    var padTop = document.createElement("div"); padTop.className = "pad"; el.appendChild(padTop);
-    for(var v = 1000; v <= 50000; v += 1000){
-      var it = document.createElement("div");
-      it.className = "it" + (v === current ? " on" : "");
-      it.textContent = v.toLocaleString("ko-KR") + "원";
-      el.appendChild(it);
-    }
-    var padBot = document.createElement("div"); padBot.className = "pad"; el.appendChild(padBot);
-    el.scrollTop = ((current - 1000) / 1000) * 50;
-    var t = null;
-    el.onscroll = function(){
-      clearTimeout(t);
-      var idx = Math.round(el.scrollTop / 50);
-      t = setTimeout(function(){
-        idx = Math.max(0, Math.min(49, idx));
-        pledgeTmp = 1000 + idx * 1000;
-        Array.prototype.forEach.call(el.querySelectorAll(".it"), function(n, i){ n.classList.toggle("on", i === idx); });
-      }, 110);
-    };
-  }
-  var pledgeCustomBtn = document.getElementById("pledgeCustom");
-  if(pledgeCustomBtn) pledgeCustomBtn.addEventListener("click", function(){
-    pledgeTmp = pledgePerDay();
-    buildPledgeDial(pledgeTmp);
-    document.getElementById("pledgeSheet").classList.add("on");
-  });
-  var pc1 = document.getElementById("pledgeClose"), pc2 = document.getElementById("pledgeCancel");
-  if(pc1) pc1.addEventListener("click", function(){ document.getElementById("pledgeSheet").classList.remove("on"); });
-  if(pc2) pc2.addEventListener("click", function(){ document.getElementById("pledgeSheet").classList.remove("on"); });
-  var pcOk = document.getElementById("pledgeOk");
-  if(pcOk) pcOk.addEventListener("click", function(){
-    try{ localStorage.setItem("chal:perDay", String(pledgeTmp)); }catch(e){}
-    document.getElementById("pledgeSheet").classList.remove("on");
-    var ob = document.getElementById("onboard");
-    if(ob && ob.classList.contains("on")){ OB.perDay = pledgeTmp; obRender(); }
-    renderMode();
-    toast("하루 약속액을 " + won(pledgeTmp) + "로 정했어요", 2400);
-  });
-
-  function checkChallengeEnd(){
-    var st = challengeStats();
-    if(!st || !st.done) return;
-    var key = "chal:done:" + st.start + ":" + st.days + ":" + st.per;
-    try{ if(localStorage.getItem(key)) return; localStorage.setItem(key, "1"); }catch(e){ return; }
-    setTimeout(function(){
-      celebrate();
-      toast(st.missed === 0 ? "서약 완료! 기부금 0원, 전부 지켜냈어요" : "서약 완료 · " + won(st.donation) + " 기부 예정", 4600);
-    }, 1500);
-  }
 
   /* ---------- 바로 고치기(문구 편집 모드) ---------- */
   function editingOn(){ return document.body.classList.contains("editing"); }
@@ -2993,7 +2762,6 @@
     try{
       localStorage.setItem("pref:onboarded", "1");
       localStorage.setItem("pref:goals", OB.goals.join(","));
-      if(!localStorage.getItem("pref:mode")) localStorage.setItem("pref:mode", "free");
     }catch(e){}
   }
   function obRender(){
@@ -3047,7 +2815,7 @@
         setSel(fmt(today), sel);
         obSave();
         document.getElementById("onboard").classList.remove("on");
-        renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); renderMode();
+        renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton();
         setTimeout(function(){ celebrate("성경과 가까워지다", "첫 걸음을 내디뎠습니다"); }, 380);
         return;
       }
@@ -3058,9 +2826,8 @@
       if(OB.step > 0){ OB.step--; obRender(); }
     });
     document.getElementById("obLater").addEventListener("click", function(){
-      try{ localStorage.setItem("pref:onboarded", "1"); localStorage.setItem("pref:mode", "free"); }catch(e){}
+      try{ localStorage.setItem("pref:onboarded", "1"); }catch(e){}
       document.getElementById("onboard").classList.remove("on");
-      renderMode();
     });
   })();
 
@@ -3086,8 +2853,8 @@
   if(sel.v1 < 1) sel.v1 = 1;
   sel.v2 = sel.v1;
 
-  renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); renderCal(); renderGive();
-  syncSwitches(); applyDev(); applyTheme(); updateBackupInfo(); renderMode(); renderNoti(); applyTexts(); fillTextInputs(); checkChallengeEnd();
+  renderHeader(); renderReader(); scrollToStart(); renderWrite(); refreshButton(); renderCal();
+  syncSwitches(); applyDev(); applyTheme(); updateBackupInfo(); renderNoti(); applyTexts(); fillTextInputs();
   if(localStorage.getItem("pref:onboarded") === null || devOnboard()){ openOnboarding(); }
   }
   if(VER === "kjv" && !window.BIBLE_KJV){ loadKJV(boot); } else { boot(); }
