@@ -1688,6 +1688,7 @@
           cell.addEventListener("click", function(){
             if(isToday){
               if(supDate){ exitSupplementary(true); return; }
+              if(getStamp(ds)){ openRecall(ds); return; }   /* 오늘도 도장이 있으면 말씀+묵상 다시 읽기 */
               toggleToday();
               return;
             }
@@ -2117,7 +2118,7 @@
     var txt = inp ? String(inp.value || "").replace(/^\s+|\s+$/g, "") : "";
     if(!txt){ finishMemo(); return; }
     if(!setMemo(ds, txt)){ toast("저장 공간이 부족해요", 2600); return; }
-    finishMemo(ds === fmt(today) ? "오늘의 묵상을 남겴어요" : mdLabel(ds) + " 묵상을 남겴어요");
+    finishMemo(ds === fmt(today) ? "오늘의 묵상을 남겼어요" : mdLabel(ds) + " 묵상을 남겼어요");
   }
   function skipMemo(){ if(!memoDate) return; finishMemo(); }
   (function wireMemo(){
