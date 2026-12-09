@@ -2006,8 +2006,7 @@
 
   /* ---------- 다시 읽기 (지난 날의 필사) ---------- */
   function recallSel(ds){
-    var s = getSel(ds);
-    if(s) return s;
+    /* 그날 실제로 도장 찍은 구절을 먼저 찾습니다. (sel은 다음에 쓸 구절이라 한 절 앞서 있어요) */
     var pre = PK("done:"), map = {}, best = null, bestN = 0;
     try{
       for(var i=0;i<localStorage.length;i++){
@@ -2029,7 +2028,7 @@
       }
     }catch(e){}
     if(best && BIBLE.b[best.b] && BIBLE.b[best.b][best.c-1]) return {b:best.b, c:best.c, v1:best.min, v2:best.max};
-    return null;
+    return getSel(ds);
   }
   function openRecall(ds){
     var s = recallSel(ds);
