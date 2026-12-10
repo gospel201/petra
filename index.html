@@ -1871,11 +1871,22 @@
     if(isSup && getStamp(ds)){ exitSupplementary(); return; }
     if(getStamp(ds)){
       var beforeStage = stageOf(versesOn(ds));
+      var vRefMore = {b: sel.b, c: sel.c, v: sel.v1};
       for(var k=sel.v1;k<=sel.v2;k++){ try{ localStorage.setItem(PK("done:"+sel.b+":"+sel.c+":"+k), ds); }catch(e){} }
       var up = stageOf(versesOn(ds));
-      nextReading();
       renderCal();
-      if(up !== beforeStage) showStageUp(up);
+      if(up !== beforeStage){
+        showStageUp(up);
+        if(memoAutoOn()){
+          memoTimer = setTimeout(function(){ memoTimer = null; openMemoSheet(ds, "write", vRefMore); }, 3600);
+        } else {
+          setTimeout(function(){ goTab("pageWrite"); nextReading(); }, 3400);
+        }
+      } else if(memoAutoOn()){
+        openMemoSheet(ds, "write", vRefMore);
+      } else {
+        nextReading();
+      }
       return;
     }
     setWrite(ds, editorText().trim());
