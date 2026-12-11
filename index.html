@@ -3008,5 +3008,35 @@
   });
 })();
 </script>
+<script>
+(function(){
+  if(typeof gtag !== "function") return;
+  var map = {
+    doneBtn: "도장_받기",
+    memoSave: "한줄묵상_저장",
+    memoSkip: "한줄묵상_건너뛰기",
+    openSheet: "구절_이동",
+    contChip: "이어서_읽기",
+    googleLoginBtn: "Google_로그인",
+    supGo: "놓친날_보충필사",
+    fsPlus: "글씨_크게",
+    fsMinus: "글씨_작게",
+    memoAutoSwitch: "묵상자동팝업_토글",
+    fxSwitch: "축하이펙트_토글",
+    soundSwitch: "도장소리_토글"
+  };
+  document.addEventListener("click", function(e){
+    var el = e.target && e.target.closest ? e.target.closest("button,[data-tab],[data-ver]") : null;
+    if(!el) return;
+    if(el.id && map[el.id]){
+      gtag("event", "petra_btn_click", { button_name: map[el.id] });
+    } else if(el.dataset && el.dataset.tab){
+      gtag("event", "petra_tab_view", { tab_name: el.dataset.tab });
+    } else if(el.dataset && el.dataset.ver){
+      gtag("event", "petra_lang_switch", { lang: el.dataset.ver });
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
