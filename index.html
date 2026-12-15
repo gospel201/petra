@@ -2273,6 +2273,8 @@
   document.getElementById("openSheet").addEventListener("click", openSheet);
   var contChipEl = document.getElementById("contChip");
   if(contChipEl) contChipEl.addEventListener("click", openSheet);
+  var sheetBgEl = document.getElementById("sheetBg");
+  if(sheetBgEl) sheetBgEl.addEventListener("click", function(e){ if(e.target === sheetBgEl) closeSheet(); });
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   document.getElementById("sheetCancel").addEventListener("click", closeSheet);
   document.getElementById("sheetOk").addEventListener("click", function(){
@@ -2922,6 +2924,8 @@
   }
   (function wireTime(){
     var close = function(){ document.getElementById("timeSheet").classList.remove("on"); };
+    var timeBg = document.getElementById("timeSheet");
+    if(timeBg) timeBg.addEventListener("click", function(e){ if(e.target === timeBg) close(); });
     document.getElementById("timeClose").addEventListener("click", close);
     document.getElementById("timeOk").addEventListener("click", function(){
       var t = ("0" + timeHour).slice(-2) + ":" + ("0" + timeMin).slice(-2);
