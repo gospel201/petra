@@ -197,11 +197,11 @@
   .cal-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
   .cal-head h2{font-size:14.5px;font-weight:600;margin:0}
   .cal-head span{font-size:11px;color:var(--ink-3)}
-  .wd-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 auto 3px;max-width:308px}
+  .wd-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:3px}
   .wd{font-size:10.5px;color:var(--ink-2);text-align:center}
   .wd.sun{color:var(--coral)}
-  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%;max-width:308px;margin:0 auto;min-width:0}
-  .cell{position:relative;width:100%;aspect-ratio:1/1;max-height:36px;min-width:0;display:grid;place-items:center;
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;min-width:0}
+  .cell{position:relative;width:100%;aspect-ratio:1/1;min-width:0;display:grid;place-items:center;
     border-radius:50%;font-size:12px;color:var(--ink-2);background:transparent;border:none}
   .cell.blank{visibility:hidden}
   .cell.future{color:var(--ink-3);opacity:.45}
@@ -733,14 +733,14 @@
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.9), inset 0 0 0 3.5px #2f5d8c, 0 4px 12px -4px rgba(47,93,140,.45) !important}
   .cell.stamped.st-tr .chk{color:#2f5d8c !important}
 
-  /* ===== 세로 화면: 본문 카드 높이 확장 및 카드 간격 12px 통일 ===== */
+  /* ===== 세로 화면: 한 화면(100dvh) 맞춤 및 카드 간격 12px 통일 ===== */
   @media (max-width: 859px){
-    .wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 102px)}
-    #pageWrite.on{display:flex;flex-direction:column;flex:1;gap:12px;min-height:0}
+    .wrap{display:flex;flex-direction:column}
+    #pageWrite.on{display:flex;flex-direction:column;height:calc(100dvh - 108px - env(safe-area-inset-bottom));gap:12px;min-height:0;overflow:hidden}
     #pageWrite .card{margin-bottom:0}
-    #pageWrite .card:first-child{flex:1;display:flex;flex-direction:column;min-height:180px}
-    #pageWrite .reader{flex:1;max-height:none;min-height:0}
-    body.kb .wrap{min-height:0}
+    #pageWrite .card:first-child{flex:1;display:flex;flex-direction:column;min-height:140px;overflow:hidden}
+    #pageWrite .reader{flex:1;max-height:none;min-height:0;overflow-y:auto}
+    body.kb #pageWrite.on{height:auto;overflow:visible}
     body.kb #pageWrite .card:first-child{flex:0 1 auto;min-height:110px}
     body.kb #pageWrite .reader{max-height:24vh}
   }
@@ -810,7 +810,7 @@
       overflow-y:auto;
       padding-bottom:16px;
     }
-    #pageCal .cell{max-height:33px}
+    #pageCal .cell{max-height:44px}
     #pageCal #bibleStatsCard{
       overflow:hidden;
     }
@@ -990,9 +990,14 @@
   <!-- 달력 -->
   <section class="page" id="pageCal">
     <div class="card">
-      <div class="ver-row">
+      <div class="ver-row" style="align-items:center">
         <button class="ver-chip" data-ver="kr">개역한글</button>
         <button class="ver-chip" data-ver="kjv">KJV</button>
+        <div class="cal-mini-stats" style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)">
+          <span>도장 <b id="sCount" style="color:var(--ink)">0</b></span>
+          <span style="opacity:.35">·</span>
+          <span>연속 <b id="sStreak" style="color:var(--ink)">0</b></span>
+        </div>
       </div>
       <div class="cal-head">
         <h2 id="monthTitle">—</h2>
@@ -1000,10 +1005,6 @@
       </div>
       <div class="wd-row" id="wdRow"></div>
       <div class="grid" id="grid"></div>
-      <div class="stat-rows">
-        <div class="srow"><span>도장</span><b id="sCount">0</b></div>
-        <div class="srow"><span>연속</span><b id="sStreak">0</b></div>
-      </div>
       <div class="ad-slot" id="adCalSlot" style="display:none"><span><b>AD</b> 광고 배너 영역 (320×50)</span></div>
     </div>
 
