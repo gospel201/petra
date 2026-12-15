@@ -807,10 +807,9 @@
       min-height:0;
     }
     #pageSet.on{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:14px;
-      align-items:start;
+      display:block;
+      column-count:2;
+      column-gap:14px;
       max-width:960px;
       margin:0 auto;
       width:100%;
@@ -818,7 +817,7 @@
       overflow-y:auto;
       padding-right:4px;
     }
-    #pageSet .card{margin-bottom:0}
+    #pageSet .card{margin-bottom:14px;break-inside:avoid;-webkit-column-break-inside:avoid}
     .tabbar{
       width:min(360px, 60%);
       height:56px;
@@ -885,7 +884,7 @@
     margin-top:10px;min-height:84px;border-radius:14px;flex-direction:column;gap:3px;
   }
   @media (min-width: 860px){
-    #pageSet .ad-slot{grid-column:1 / -1;margin-top:0}
+    #pageSet .ad-slot{column-span:all;margin-top:0}
   }
 
   /* ===== 놓친 날 보충 필사 ===== */
@@ -1089,7 +1088,7 @@
       <div class="set-title">개선 방안 · 건의사항</div>
       <p class="set-desc">불편한 점이나 추가됐으면 하는 기능을 적어 주세요. 메일로 바로 전달돼요.</p>
       <textarea class="fb-input" id="petraFeedbackInput" rows="3" placeholder="예: 오늘의 말씀 화면에서 글씨 간격이 조금 더 넓으면 좋겠어요"></textarea>
-      <div class="fb-attach">
+      <div class="fb-attach" style="display:none">
         <input type="file" id="petraFeedbackImage" accept="image/*" style="display:none">
         <button class="set-btn ghost" id="petraFeedbackAttachBtn" type="button" style="width:auto;padding:8px 12px;font-size:12.5px">📷 화면 캡처 첨부 (선택)</button>
         <div class="fb-thumb" id="petraFeedbackThumb" style="display:none">
