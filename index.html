@@ -67,7 +67,7 @@
     border:1px solid var(--card-line);border-radius:var(--r-3);
     padding:13px 14px 12px;
     box-shadow:var(--shadow);
-    margin-bottom:10px;
+    margin-bottom:12px;
   }
 
   .card-head{display:flex;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:nowrap;min-width:0}
@@ -197,11 +197,11 @@
   .cal-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
   .cal-head h2{font-size:14.5px;font-weight:600;margin:0}
   .cal-head span{font-size:11px;color:var(--ink-3)}
-  .wd-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:3px}
+  .wd-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:0 auto 3px;max-width:308px}
   .wd{font-size:10.5px;color:var(--ink-2);text-align:center}
   .wd.sun{color:var(--coral)}
-  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;min-width:0}
-  .cell{position:relative;width:100%;aspect-ratio:1/1;min-width:0;display:grid;place-items:center;
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%;max-width:308px;margin:0 auto;min-width:0}
+  .cell{position:relative;width:100%;aspect-ratio:1/1;max-height:36px;min-width:0;display:grid;place-items:center;
     border-radius:50%;font-size:12px;color:var(--ink-2);background:transparent;border:none}
   .cell.blank{visibility:hidden}
   .cell.future{color:var(--ink-3);opacity:.45}
@@ -733,6 +733,17 @@
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.9), inset 0 0 0 3.5px #2f5d8c, 0 4px 12px -4px rgba(47,93,140,.45) !important}
   .cell.stamped.st-tr .chk{color:#2f5d8c !important}
 
+  /* ===== 세로 화면: 본문 카드 높이 확장 및 카드 간격 12px 통일 ===== */
+  @media (max-width: 859px){
+    .wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 102px)}
+    #pageWrite.on{display:flex;flex-direction:column;flex:1;gap:12px;min-height:0}
+    #pageWrite .card{margin-bottom:0}
+    #pageWrite .card:first-child{flex:1;display:flex;flex-direction:column;min-height:180px}
+    #pageWrite .reader{flex:1;max-height:none;min-height:0}
+    body.kb .wrap{min-height:0}
+    body.kb #pageWrite .card:first-child{flex:0 1 auto;min-height:110px}
+    body.kb #pageWrite .reader{max-height:24vh}
+  }
   /* ===== 태블릿·PC 가로 화면 반응형 레이아웃 (모바일은 기존 그대로 유지) ===== */
   @media (min-width: 860px){
     body{
@@ -754,7 +765,7 @@
     #pageWrite.on{
       display:grid;
       grid-template-columns:1fr 1fr;
-      gap:18px;
+      gap:12px;
       align-items:stretch;
       height:100%;
       max-height:720px;
@@ -782,7 +793,7 @@
     #pageCal.on{
       display:grid;
       grid-template-columns:1fr 1fr;
-      gap:18px;
+      gap:12px;
       align-items:stretch;
       max-width:1120px;
       margin:0 auto;
@@ -797,7 +808,9 @@
       flex-direction:column;
       min-height:0;
       overflow-y:auto;
+      padding-bottom:16px;
     }
+    #pageCal .cell{max-height:33px}
     #pageCal #bibleStatsCard{
       overflow:hidden;
     }
@@ -809,7 +822,7 @@
     #pageSet.on{
       display:block;
       column-count:2;
-      column-gap:14px;
+      column-gap:12px;
       max-width:960px;
       margin:0 auto;
       width:100%;
@@ -817,7 +830,7 @@
       overflow-y:auto;
       padding-right:4px;
     }
-    #pageSet .card{margin-bottom:14px;break-inside:avoid;-webkit-column-break-inside:avoid}
+    #pageSet .card{margin-bottom:12px;break-inside:avoid;-webkit-column-break-inside:avoid}
     .tabbar{
       width:min(360px, 60%);
       height:56px;
@@ -1058,10 +1071,10 @@
 
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
-        <div class="set-title" style="margin:0">더 편하게 접속하기</div>
-        <button class="set-btn" id="petraInstallBtn" type="button" style="width:auto;padding:8px 16px;flex-shrink:0">설치</button>
+        <div class="set-title" style="margin:0">앱 아이콘 추가하기</div>
+        <button class="set-btn" id="petraInstallBtn" type="button" style="width:auto;padding:8px 16px;flex-shrink:0">추가</button>
       </div>
-      <p class="set-note" style="margin:0">별도 파일 다운로드 없이 브라우저 공식 기능으로 앱 화면에 아이콘을 추가해요.</p>
+      <p class="set-note" style="margin:0">웹페이지를 앱처럼 바로 열어 쓸 수 있도록 만들었어요. 별도 파일 다운로드 없이 브라우저 공식 기능으로 앱 화면에 아이콘을 추가하므로 개인정보·보안 걱정은 안심하셔도 돼요.</p>
     </div>
 
     <div class="card dev-only" id="textCard">
