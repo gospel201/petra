@@ -2282,7 +2282,7 @@
     updateProgress(); saveSoon(); ensureCaretVisible(); keepVerseInView(typedVerse());
   });
   /* ---------- 키보드 대응 ---------- */
-  var baseH = window.innerHeight;
+  var baseH = window.innerHeight, lastW = window.innerWidth;
   function ensureCaretVisible(){
     if(!document.body.classList.contains("kb")) return;
     var s2 = window.getSelection();
@@ -2296,13 +2296,22 @@
     else if(cr.top < er.top + 3) editor.scrollTop -= (er.top - cr.top) + 10;
   }
   function kbCheck(){
+    if(Math.abs(window.innerWidth - lastW) > 60){
+      lastW = window.innerWidth;
+      baseH = window.innerHeight;
+    }
     if(window.innerHeight > baseH) baseH = window.innerHeight;
     var vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    var open = (baseH - vh > 140) || (baseH - window.innerHeight > 140);
+    var ae = document.activeElement;
+    var typing = ae && (ae === editor || ae.isContentEditable || ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && ae.type !== "checkbox" && ae.type !== "radio"));
+    var open = !!typing && ((baseH - vh > 140) || (baseH - window.innerHeight > 140));
     var was = document.body.classList.contains("kb");
     document.body.classList.toggle("kb", open);
     if(open && !was) setTimeout(ensureCaretVisible, 60);
   }
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ lastW = window.innerWidth; baseH = window.innerHeight; kbCheck(); }, 250);
+  });
   if(window.visualViewport){
     window.visualViewport.addEventListener("resize", kbCheck);
   }
