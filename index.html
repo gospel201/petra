@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>말씀 필사</title>
+<link rel="icon" type="image/svg+xml" href="/petra/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/petra/icon-192.png">
+<link rel="apple-touch-icon" href="/petra/icon-192.png">
+<link rel="manifest" href="/petra/manifest.webmanifest">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-12CHBBW6WF"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-12CHBBW6WF');</script>
 <meta name="description" content="Petra · 말씀 필사는 개역한글(1961)과 KJV 성경 66권을 무료로 필사하고, 하루 단위 도장과 통계로 말씀 묵상 습관을 만드는 웹 앱입니다.">
@@ -1051,6 +1055,14 @@
         </div>
       </div>
       <p class="set-note" style="margin-top:10px;line-height:2"><a href="https://gospel201.github.io/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">서비스 소개 · 자주 묻는 질문 · 문의하기</a><br><a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">개인정보처리방침 보기</a></p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+        <div class="set-title" style="margin:0">더 편하게 접속하기</div>
+        <button class="set-btn" id="petraInstallBtn" type="button" style="width:auto;padding:8px 16px;flex-shrink:0">설치</button>
+      </div>
+      <p class="set-note" style="margin:0">별도 파일 다운로드 없이 브라우저 공식 기능으로 앱 화면에 아이콘을 추가해요.</p>
     </div>
 
     <div class="card dev-only" id="textCard">
@@ -3260,6 +3272,26 @@
     }
     done();
   });
+})();
+</script>
+<script>
+(function(){
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  var btn = document.getElementById("petraInstallBtn");
+  if(btn){
+    btn.addEventListener("click", function(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(){ deferredPrompt = null; }).catch(function(){});
+      } else if(typeof toast === "function"){
+        toast("브라우저 메뉴(⋮ 또는 공유) → 홈 화면(앱)에 추가를 눌러 주세요", 2600);
+      }
+    });
+  }
 })();
 </script>
 </body>
