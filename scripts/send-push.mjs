@@ -1,15 +1,17 @@
 import admin from "firebase-admin";
 
 const rawCred = process.env.FIREBASE_SERVICE_ACCOUNT;
-if (!rawCred) {
-  console.error("FIREBASE_SERVICE_ACCOUNT secret is missing.");
-  process.exit(1);
+if (rawCred) {
+  const serviceAccount = JSON.parse(rawCred);
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+  });
+} else {
+  admin.initializeApp({
+    credential: admin.credential.applicationDefault(),
+    projectId: process.env.GOOGLE_CLOUD_PROJECT || "petra-bible",
+  });
 }
-
-const serviceAccount = JSON.parse(rawCred);
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
-});
 
 const db = admin.firestore();
 const messaging = admin.messaging();
