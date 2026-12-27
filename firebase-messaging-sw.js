@@ -17,8 +17,8 @@ messaging.onBackgroundMessage(function(payload) {
   const title = n.title || "말씀 필사 시간이에요";
   const options = {
     body: n.body || "오늘의 성경 구절을 천천히 옮겨 적어 보세요.",
-    icon: "./icons/icon-192.png",
-    badge: "./icons/icon-192.png",
+    icon: "./icon-192.png?v=20261227",
+    badge: "./icon-192.png?v=20261227",
     data: { url: (payload && payload.data && payload.data.url) || "/petra/" }
   };
   return self.registration.showNotification(title, options);
