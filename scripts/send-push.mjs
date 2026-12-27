@@ -116,6 +116,9 @@ async function main() {
           body: copy.body,
         },
         webpush: {
+          headers: {
+            Urgency: "high",
+          },
           fcmOptions: {
             link: "https://gospel201.github.io/petra/",
           },
