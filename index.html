@@ -1095,7 +1095,7 @@
       <p class="set-desc">알림 받고 싶은 때를 여러 개 골라요. 고른 뒤 시간을 다이얼로 맞출 수 있어요.</p>
       <div class="noti-row" id="notiRowSettings"></div>
       <button class="set-btn ghost" id="webPushBtn" type="button" style="margin-top:8px">🔔 이 기기에서 웹 푸시 알림 받기</button>
-      <p class="set-note" id="webPushNote">원하는 시간을 골라 두시면 정해진 시각에 맞춰 알림을 보내 드릴 수 있도록 준비 중이에요.</p>
+      <p class="set-note" id="webPushNote">원하는 시간을 골라 두시면 정해진 시각에 맞춰 알림을 보내 드려요.</p>
     </div>
 
     <div class="card">
@@ -3278,25 +3278,26 @@
       return;
     }
     var shot = pendingShot;
-    fbSendBtn.disabled = true;
     sendFeedbackMail(text, shot);
-    var done = function(){
-      fbInput.value = "";
-      clearShot();
-      fbSendBtn.disabled = false;
-      if(typeof toast === "function") toast("고마워요! 건의사항이 메일로 전달됐어요", 2400);
-    };
     if(window.firebase && firebase.apps && firebase.apps.length){
       try{
         firebase.firestore().collection("petra_feedback").add({
           text: text,
           screenshot: shot ? shot.dataUrl : null,
           createdAt: Date.now()
-        }).then(done).catch(done);
-        return;
+        }).catch(function(){});
       }catch(e){}
     }
-    done();
+    fbInput.value = "";
+    clearShot();
+    fbSendBtn.disabled = true;
+    var origLabel = fbSendBtn.textContent;
+    fbSendBtn.textContent = "✓ 전달됐어요!";
+    if(typeof toast === "function") toast("고마워요! 건의사항이 전달됐어요", 2600);
+    setTimeout(function(){
+      fbSendBtn.textContent = origLabel;
+      fbSendBtn.disabled = false;
+    }, 2200);
   });
 })();
 </script>
