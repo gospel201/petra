@@ -123,8 +123,8 @@ async function main() {
             link: "https://gospel201.github.io/petra/",
           },
           notification: {
-            icon: "https://gospel201.github.io/petra/icon-192.png?v=20261227",
-            badge: "https://gospel201.github.io/petra/icon-192.png?v=20261227",
+            icon: "https://gospel201.github.io/petra/notif-icon.png?v=20261227b",
+            badge: "https://gospel201.github.io/petra/notif-badge.png?v=20261227b",
           },
         },
         data: {

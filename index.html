@@ -3164,8 +3164,8 @@
           if("Notification" in window && Notification.permission === "granted" && reg && typeof reg.showNotification === "function"){
             reg.showNotification(title, {
               body: body,
-              icon: "./icon-192.png?v=20261227",
-              badge: "./icon-192.png?v=20261227",
+              icon: "./notif-icon.png?v=20261227b",
+              badge: "./notif-badge.png?v=20261227b",
               data: { url: d.url || "/petra/" }
             }).catch(function(){});
           }
