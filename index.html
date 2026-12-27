@@ -1328,7 +1328,7 @@
 
   var today = startOfDay(new Date());
   var startD = today;
-  function resolveStart(){
+  function resolveStart(forceJoinDate){
     var todayStr = fmt(today);
     var saved = "";
     try{ saved = localStorage.getItem("pref:start") || ""; }catch(e){}
@@ -1342,9 +1342,14 @@
         if(m && (!earliest || m[1] < earliest)) earliest = m[1];
       }
     }catch(e){}
-    var pick = saved || todayStr;
-    if(earliest && earliest < pick) pick = earliest;
-    if(!saved || pick < saved){
+    var pick;
+    if(forceJoinDate && /^\d{4}-\d{2}-\d{2}$/.test(forceJoinDate) && !earliest){
+      pick = forceJoinDate;
+    } else {
+      pick = saved || forceJoinDate || todayStr;
+      if(earliest && earliest < pick) pick = earliest;
+    }
+    if(pick !== saved){
       try{ localStorage.setItem("pref:start", pick); }catch(e){}
     }
     START = pick;
@@ -2682,6 +2687,13 @@
           localStorage.setItem("pref:lastSyncClientAt", String(Math.max(cloudAt, localAt, Date.now())));
         }catch(e){}
         fbPulling = false;
+        var joinStr = "";
+        try{
+          if(user.metadata && user.metadata.creationTime){
+            joinStr = fmt(startOfDay(new Date(user.metadata.creationTime)));
+          }
+        }catch(e){}
+        resolveStart(joinStr);
         refreshAllAfterSync();
         var merged = collectData();
         var needPush = false;
@@ -2689,6 +2701,14 @@
         if(needPush){ syncPush(false); }
         else { setSyncStatus("동기화 완료"); }
       } else {
+        var joinStrNew = "";
+        try{
+          if(user.metadata && user.metadata.creationTime){
+            joinStrNew = fmt(startOfDay(new Date(user.metadata.creationTime)));
+          }
+        }catch(e){}
+        resolveStart(joinStrNew);
+        refreshAllAfterSync();
         syncPush(false);
       }
     }).catch(function(err){
