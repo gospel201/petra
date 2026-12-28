@@ -3150,7 +3150,7 @@
   var pushMsgBound = false;
   function registerPushToken(){
     if(!("serviceWorker" in navigator) || !window.firebase || !firebase.messaging) return;
-    navigator.serviceWorker.register("./firebase-messaging-sw.js?v=20261227").then(function(reg){
+    navigator.serviceWorker.register("./firebase-messaging-sw.js?v=20261229").then(function(reg){
       if(!WEB_PUSH_VAPID_KEY) return;
       var msg = firebase.messaging();
       if(!pushMsgBound && typeof msg.onMessage === "function"){
@@ -3158,14 +3158,16 @@
         msg.onMessage(function(payload){
           var n = (payload && payload.notification) || {};
           var d = (payload && payload.data) || {};
-          var title = n.title || d.title || "말씀 필사 시간이에요";
-          var body = n.body || d.body || "오늘의 성경 구절을 천천히 옮겨 적어 보세요.";
+          var title = d.title || n.title || "말씀 필사 시간이에요";
+          var body = d.body || n.body || "오늘의 성경 구절을 천천히 옮겨 적어 보세요.";
           if(typeof toast === "function") toast(title + " · " + body, 3600);
           if("Notification" in window && Notification.permission === "granted" && reg && typeof reg.showNotification === "function"){
             reg.showNotification(title, {
               body: body,
-              icon: "./notif-icon.png?v=20261227b",
-              badge: "./notif-badge.png?v=20261227b",
+              icon: d.icon || "./notif-icon.png?v=20261229",
+              badge: d.badge || "./notif-badge.png?v=20261229",
+              tag: d.tag || ("petra-" + (d.slot || "daily")),
+              renotify: false,
               data: { url: d.url || "/petra/" }
             }).catch(function(){});
           }

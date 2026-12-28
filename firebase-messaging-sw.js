@@ -14,12 +14,16 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function(payload) {
   const n = (payload && payload.notification) || {};
-  const title = n.title || "말씀 필사 시간이에요";
+  const d = (payload && payload.data) || {};
+  const title = d.title || n.title || "말씀 필사 시간이에요";
+  const body = d.body || n.body || "오늘의 성경 구절을 천천히 옮겨 적어 보세요.";
   const options = {
-    body: n.body || "오늘의 성경 구절을 천천히 옮겨 적어 보세요.",
-    icon: "./notif-icon.png?v=20261227b",
-    badge: "./notif-badge.png?v=20261227b",
-    data: { url: (payload && payload.data && payload.data.url) || "/petra/" }
+    body: body,
+    icon: d.icon || "./notif-icon.png?v=20261229",
+    badge: d.badge || "./notif-badge.png?v=20261229",
+    tag: d.tag || ("petra-" + (d.slot || "daily")),
+    renotify: false,
+    data: { url: d.url || "/petra/" }
   };
   return self.registration.showNotification(title, options);
 });

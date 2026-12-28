@@ -109,12 +109,9 @@ async function main() {
           };
 
     try {
+      const tag = `petra-${matchedSlot.k}-${kst.today}`;
       await messaging.send({
         token,
-        notification: {
-          title: copy.title,
-          body: copy.body,
-        },
         webpush: {
           headers: {
             Urgency: "high",
@@ -122,14 +119,15 @@ async function main() {
           fcmOptions: {
             link: "https://gospel201.github.io/petra/",
           },
-          notification: {
-            icon: "https://gospel201.github.io/petra/notif-icon.png?v=20261227b",
-            badge: "https://gospel201.github.io/petra/notif-badge.png?v=20261227b",
-          },
         },
         data: {
+          title: copy.title,
+          body: copy.body,
+          icon: "https://gospel201.github.io/petra/notif-icon.png?v=20261229",
+          badge: "https://gospel201.github.io/petra/notif-badge.png?v=20261229",
           url: "https://gospel201.github.io/petra/",
           slot: matchedSlot.k,
+          tag,
         },
       });
       sent++;
