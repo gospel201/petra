@@ -12,6 +12,7 @@
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-12CHBBW6WF');</script>
 <meta name="description" content="Petra · 말씀 필사는 개역한글(1961)과 KJV 성경 66권을 무료로 필사하고, 하루 단위 도장과 통계로 말씀 묵상 습관을 만드는 웹 앱입니다.">
 <meta name="theme-color" content="#e4eef8">
+<meta name="petra-build" content="2026-12-30a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="말씀 필사">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -570,6 +571,24 @@
     background:rgba(34,40,54,.95);color:#f8ecdc;font-size:13.5px;line-height:1.5;padding:12px 18px;border-radius:999px;
     transition:all .26s ease;pointer-events:none;z-index:60;max-width:86vw;text-align:center;font-weight:600}
   .toast.on{transform:translate(-50%,0);opacity:1}
+
+  .update-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;
+    display:flex;align-items:center;gap:10px;
+    background:rgba(34,48,74,.94);color:#f2f7fd;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 10px 28px rgba(18,30,48,.22);
+    font-size:13px;font-weight:600;line-height:1.35;
+    padding:9px 10px 9px 16px;border-radius:999px;
+    z-index:95;max-width:92vw;white-space:nowrap;
+    pointer-events:none;transition:transform .28s ease,opacity .28s ease}
+  .update-toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .update-toast-btn{appearance:none;border:0;background:#e4eef8;color:#1e2a38;
+    font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+  .update-toast-btn:active{transform:scale(.96)}
+  .update-toast-x{appearance:none;border:0;background:transparent;color:rgba(242,247,253,.72);
+    font:inherit;font-size:16px;line-height:1;padding:4px 6px;border-radius:999px;cursor:pointer}
+  .update-toast-x:active{color:#fff}
 
   /* 스플래시 (앱에 들어올 때 한 번) */
   #splash{
@@ -3361,6 +3380,87 @@
       }
     });
   }
+})();
+</script>
+<script>
+(function initPetraUpdateToast(){
+  var meta = document.querySelector('meta[name="petra-build"]');
+  var currentBuild = meta ? (meta.getAttribute("content") || "").trim() : "";
+  if(!currentBuild || !window.fetch) return;
+
+  var dismissedBuild = "";
+  var checking = false;
+  var bar = null;
+
+  function ensureBar(nextBuild){
+    if(bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "petraUpdateToast";
+    bar.className = "update-toast";
+    bar.setAttribute("role", "status");
+    bar.setAttribute("aria-live", "polite");
+    var msg = document.createElement("span");
+    msg.textContent = "새 버전이 있어요";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "update-toast-btn";
+    btn.textContent = "새로고침";
+    btn.addEventListener("click", function(){
+      btn.disabled = true;
+      btn.textContent = "불러오는 중";
+      var done = false;
+      function goReload(){
+        if(done) return;
+        done = true;
+        try{ location.reload(); }catch(e){ location.href = location.href; }
+      }
+      if("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations){
+        navigator.serviceWorker.getRegistrations().then(function(regs){
+          return Promise.all(regs.map(function(r){ return r.update().catch(function(){}); }));
+        }).then(goReload).catch(goReload);
+        setTimeout(goReload, 1200);
+      } else {
+        goReload();
+      }
+    });
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "update-toast-x";
+    x.setAttribute("aria-label", "닫기");
+    x.textContent = "×";
+    x.addEventListener("click", function(){
+      dismissedBuild = nextBuild || dismissedBuild;
+      bar.classList.remove("on");
+    });
+    bar.appendChild(msg);
+    bar.appendChild(btn);
+    bar.appendChild(x);
+    document.body.appendChild(bar);
+    return bar;
+  }
+
+  function checkUpdate(){
+    if(checking || document.visibilityState === "hidden") return;
+    checking = true;
+    fetch("./index.html?_t=" + Date.now(), { cache: "no-store" })
+      .then(function(res){ return res.ok ? res.text() : ""; })
+      .then(function(html){
+        if(!html) return;
+        var m = html.match(/<meta\s+name=["']petra-build["']\s+content=["']([^"']+)["']/i);
+        var remoteBuild = m ? m[1].trim() : "";
+        if(remoteBuild && remoteBuild !== currentBuild && remoteBuild !== dismissedBuild){
+          var el = ensureBar(remoteBuild);
+          el.classList.add("on");
+        }
+      })
+      .catch(function(){})
+      .then(function(){ checking = false; });
+  }
+
+  setTimeout(checkUpdate, 1500);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") checkUpdate();
+  });
 })();
 </script>
 </body>
