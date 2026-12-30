@@ -14,7 +14,7 @@
 <meta name="description" content="개역한글·KJV 성경 66권을 무료로 필사하는 온라인 말씀필사·성경필사·성경 타자연습 웹 앱입니다.">
 <meta name="keywords" content="말씀필사, 성경필사, 성경 타자연습, 성경 타자, 무료 성경 필사, 기독교, 성경, 말씀, 필사, 개역한글, KJV">
 <meta name="theme-color" content="#e4eef8">
-<meta name="petra-build" content="2026-12-30b">
+<meta name="petra-build" content="2026-12-30c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="말씀 필사">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -591,6 +591,25 @@
   .update-toast-x{appearance:none;border:0;background:transparent;color:rgba(242,247,253,.72);
     font:inherit;font-size:16px;line-height:1;padding:4px 6px;border-radius:999px;cursor:pointer}
   .update-toast-x:active{color:#fff}
+
+  .notice-bg{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(24,34,50,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .notice-bg.on{display:flex}
+  .notice-card{width:100%;max-width:340px;background:var(--paper);color:var(--ink);
+    border:1px solid var(--card-line);border-radius:24px;padding:24px 22px 18px;
+    box-shadow:0 20px 48px rgba(18,30,48,.22);text-align:center}
+  .notice-icon{width:64px;height:64px;border-radius:16px;margin:0 auto 14px;display:block;
+    box-shadow:0 8px 20px rgba(47,93,140,.18)}
+  .notice-card h3{margin:0 0 10px;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--deep)}
+  .notice-list{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(47,93,140,.06);
+    text-align:left;font-size:13.5px;line-height:1.58;color:var(--ink-2)}
+  .notice-list p{margin:0}
+  .notice-list p+p{margin-top:8px}
+  .notice-list strong{color:var(--deep)}
+  .notice-sub{margin:0 0 16px;font-size:12px;line-height:1.45;color:var(--ink-3)}
+  .notice-ok{width:100%;appearance:none;border:0;border-radius:14px;padding:12px 14px;
+    background:var(--accent);color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+  .notice-ok:active{transform:scale(.98)}
 
   /* 스플래시 (앱에 들어올 때 한 번) */
   #splash{
@@ -3463,6 +3482,42 @@
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "visible") checkUpdate();
   });
+})();
+</script>
+<div class="notice-bg" id="iconPushNotice" role="dialog" aria-modal="true" aria-labelledby="iconPushNoticeTitle">
+  <div class="notice-card">
+    <img class="notice-icon" src="./icon-192.png?v=20261227" alt="말씀 필사 새 아이콘">
+    <h3 id="iconPushNoticeTitle">말씀 필사가 새로워졌어요</h3>
+    <div class="notice-list">
+      <p><strong>새 아이콘 적용</strong><br>홈 화면에 추가해 두셨다면 삭제 후 다시 설치하시면 새 아이콘으로 바뀌어요.</p>
+      <p><strong>알림 정상 작동</strong><br>설정한 시간에 맞춰 웹 푸시 알림이 이제 중복 없이 한 번씩 잘 도착해요.</p>
+    </div>
+    <p class="notice-sub">구글 로그인 상태라면 기기나 앱을 다시 설치해도 기록은 그대로 이어져요.</p>
+    <button type="button" class="notice-ok" id="iconPushNoticeOk">확인했어요</button>
+  </div>
+</div>
+
+<script>
+(function initIconPushNotice(){
+  var KEY = "pref:notice_20261230_icon_push";
+  var bg = document.getElementById("iconPushNotice");
+  var ok = document.getElementById("iconPushNoticeOk");
+  if(!bg || !ok) return;
+  try{ if(localStorage.getItem(KEY) === "1") return; }catch(e){}
+  function close(){
+    bg.classList.remove("on");
+    try{ localStorage.setItem(KEY, "1"); }catch(e){}
+  }
+  ok.addEventListener("click", close);
+  bg.addEventListener("click", function(e){ if(e.target === bg) close(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && bg.classList.contains("on")) close();
+  });
+  setTimeout(function(){
+    var ob = document.getElementById("onboard");
+    if(ob && ob.classList.contains("on")) return;
+    bg.classList.add("on");
+  }, 2400);
 })();
 </script>
 </body>
